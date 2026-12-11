@@ -263,8 +263,9 @@
   text-align: left;
 }
 
-.hero-suggestion-item:hover {
-  background: #f8fafc;
+.hero-suggestion-item:hover,
+.hero-suggestion-item.is-highlighted {
+  background: #f1f5f9;
 }
 
 .hero-suggestion-item + .hero-suggestion-item {
@@ -983,6 +984,15 @@
   padding: 0.15rem 0.55rem;
   border-radius: 4px;
   margin-top: 2px;
+}
+
+.testimonials-empty {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background: #ffffff;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
 }
 
 /* ── RESPONSIVE ────────────────────────────────────────────────────── */

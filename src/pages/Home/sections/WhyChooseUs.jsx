@@ -13,9 +13,9 @@ function WhyChooseUs() {
         </div>
 
         <div className="why-us-grid">
-          {WHY_CHOOSE_US.map((item, index) => (
-            <div key={index} className="why-card">
-              <div className="why-icon-box">{item.icon}</div>
+          {WHY_CHOOSE_US.map((item) => (
+            <div key={item.title} className="why-card">
+              <div className="why-icon-box" aria-hidden="true">{item.icon}</div>
               <h3 className="why-title">{item.title}</h3>
               <p className="why-desc">{item.desc}</p>
             </div>

@@ -1,51 +1,93 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SERVICES_DATA, CITIES } from '../../../data/servicesData';
+import { useData } from '../../../context/DataContext';
 
 const POPULAR_SEARCHES = [
-  { label: 'Electrician', icon: '⚡' },
-  { label: 'Plumber', icon: '🔧' },
-  { label: 'House Cleaning', icon: '🧹' },
-  { label: 'AC Repair', icon: '❄️' },
-  { label: 'Home Chef', icon: '👨‍🍳' },
+  { label: 'Electrician', query: 'Electrician', icon: '⚡' },
+  { label: 'Plumber', query: 'Plumber', icon: '🔧' },
+  { label: 'House Cleaning', query: 'House Cleaning', icon: '🧹' },
+  { label: 'AC Repair', query: 'AC', icon: '❄️' },
+  { label: 'Home Chef', query: 'Home Chef', icon: '👨‍🍳' },
 ];
 
 function HeroSection() {
+  const { reviews } = useData();
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [activeCount] = useState(0);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const navigate = useNavigate();
   const inputRef = useRef(null);
 
-  const suggestions = query.length > 0
-    ? SERVICES_DATA.filter(s =>
-        s.title.toLowerCase().includes(query.toLowerCase()) ||
-        s.tagline.toLowerCase().includes(query.toLowerCase())
-      ).slice(0, 5)
-    : [];
+  const suggestions = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    if (!trimmed) return [];
+    return SERVICES_DATA.filter(
+      (s) =>
+        s.title.toLowerCase().includes(trimmed) ||
+        s.tagline.toLowerCase().includes(trimmed)
+    ).slice(0, 5);
+  }, [query]);
+
+  const averageRating = useMemo(() => {
+    if (!reviews || reviews.length === 0) return '4.9';
+    const total = reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0);
+    return (total / reviews.length).toFixed(1);
+  }, [reviews]);
+
+  const buildServicesUrl = (searchText = '') => {
+    const params = new URLSearchParams();
+    if (searchText) params.set('search', searchText);
+    if (selectedCity) params.set('city', selectedCity);
+    const qs = params.toString();
+    return qs ? `/services?${qs}` : '/services';
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const text = query.trim();
-    navigate(text ? `/services?search=${encodeURIComponent(text)}` : '/services');
+    if (highlightedIndex >= 0 && suggestions[highlightedIndex]) {
+      handleSuggestionClick(suggestions[highlightedIndex].title);
+      return;
+    }
+    navigate(buildServicesUrl(query.trim()));
     setShowSuggestions(false);
+    setHighlightedIndex(-1);
   };
 
   const handleSuggestionClick = (title) => {
     setQuery(title);
     setShowSuggestions(false);
-    navigate(`/services?search=${encodeURIComponent(title)}`);
+    setHighlightedIndex(-1);
+    navigate(buildServicesUrl(title));
   };
 
   const handleQuickSearch = (term) => {
-    navigate(`/services?search=${encodeURIComponent(term)}`);
+    navigate(buildServicesUrl(term));
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setShowSuggestions(false);
+      setHighlightedIndex(-1);
+      return;
+    }
+    if (!showSuggestions || suggestions.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+    }
   };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (inputRef.current && !inputRef.current.contains(e.target)) {
         setShowSuggestions(false);
+        setHighlightedIndex(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -66,7 +108,7 @@ function HeroSection() {
             <span className="trust-badge-dot" />
             <span>Verified local service professionals</span>
             <span className="trust-badge-sep">·</span>
-            <span className="trust-badge-highlight">4.9★ avg rating</span>
+            <span className="trust-badge-highlight">{averageRating}★ avg rating</span>
           </div>
 
           {/* Heading */}
@@ -79,7 +121,7 @@ function HeroSection() {
 
           <p className="hero-description">
             Book background-checked electricians, plumbers, cleaners, chefs and
-            tutors with fixed pricing and on-time arrival — across 5 cities.
+            tutors with fixed pricing and on-time arrival — across {CITIES.length} cities.
           </p>
 
           {/* Search card */}
@@ -87,7 +129,7 @@ function HeroSection() {
             <form className="hero-search-form" onSubmit={handleSearch}>
               {/* City picker */}
               <div className="hero-city-select-wrap">
-                <span className="hero-input-icon">📍</span>
+                <span className="hero-input-icon" aria-hidden="true">📍</span>
                 <select
                   value={selectedCity}
                   onChange={(e) => setSelectedCity(e.target.value)}
@@ -105,23 +147,35 @@ function HeroSection() {
 
               {/* Autocomplete search */}
               <div className="hero-query-wrap" ref={inputRef}>
-                <span className="hero-input-icon">🔍</span>
+                <span className="hero-input-icon" aria-hidden="true">🔍</span>
                 <input
                   type="text"
                   placeholder="What do you need? e.g. plumber, cleaning..."
                   value={query}
-                  onChange={(e) => { setQuery(e.target.value); setShowSuggestions(true); }}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setShowSuggestions(true);
+                    setHighlightedIndex(-1);
+                  }}
                   onFocus={() => setShowSuggestions(true)}
+                  onKeyDown={handleKeyDown}
                   className="hero-query-input"
                   aria-label="Search services"
+                  aria-expanded={showSuggestions && suggestions.length > 0}
+                  aria-controls="hero-suggestions-list"
+                  aria-autocomplete="list"
                   autoComplete="off"
                 />
                 {query && (
                   <button
                     type="button"
                     className="hero-clear-btn"
-                    onClick={() => { setQuery(''); setShowSuggestions(false); }}
-                    aria-label="Clear"
+                    onClick={() => {
+                      setQuery('');
+                      setShowSuggestions(false);
+                      setHighlightedIndex(-1);
+                    }}
+                    aria-label="Clear search"
                   >
                     ✕
                   </button>
@@ -129,15 +183,22 @@ function HeroSection() {
 
                 {/* Dropdown suggestions */}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div className="hero-suggestions-dropdown">
-                    {suggestions.map((s) => (
+                  <div
+                    id="hero-suggestions-list"
+                    className="hero-suggestions-dropdown"
+                    role="listbox"
+                    aria-label="Service suggestions"
+                  >
+                    {suggestions.map((s, idx) => (
                       <button
                         key={s.id}
                         type="button"
-                        className="hero-suggestion-item"
+                        role="option"
+                        aria-selected={highlightedIndex === idx}
+                        className={`hero-suggestion-item ${highlightedIndex === idx ? 'is-highlighted' : ''}`}
                         onClick={() => handleSuggestionClick(s.title)}
                       >
-                        <span className="suggestion-icon">{s.icon}</span>
+                        <span className="suggestion-icon" aria-hidden="true">{s.icon}</span>
                         <div className="suggestion-info">
                           <span className="suggestion-title">{s.title}</span>
                           <span className="suggestion-tagline">{s.tagline}</span>
@@ -151,21 +212,21 @@ function HeroSection() {
 
               <button type="submit" className="hero-search-btn">
                 <span>Search</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </button>
             </form>
 
             {/* Popular tags */}
             <div className="hero-popular-searches">
               <span className="popular-label">Trending:</span>
-              {POPULAR_SEARCHES.map(({ label, icon }) => (
+              {POPULAR_SEARCHES.map(({ label, query: searchTerm, icon }) => (
                 <button
                   key={label}
                   type="button"
                   className="popular-tag"
-                  onClick={() => handleQuickSearch(label)}
+                  onClick={() => handleQuickSearch(searchTerm)}
                 >
-                  <span className="popular-tag-icon">{icon}</span>
+                  <span className="popular-tag-icon" aria-hidden="true">{icon}</span>
                   <span>{label}</span>
                 </button>
               ))}
@@ -185,7 +246,7 @@ function HeroSection() {
           {/* Stats */}
           <div className="hero-stats-row">
             <div className="hero-stat">
-              <strong>20+</strong>
+              <strong>{SERVICES_DATA.length}+</strong>
               <span>Service Categories</span>
             </div>
             <div className="hero-stat-divider" />
@@ -195,12 +256,12 @@ function HeroSection() {
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
-              <strong>5</strong>
+              <strong>{CITIES.length}</strong>
               <span>Cities Served</span>
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
-              <strong>4.9★</strong>
+              <strong>{averageRating}★</strong>
               <span>Average Rating</span>
             </div>
           </div>

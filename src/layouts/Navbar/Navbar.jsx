@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
@@ -36,13 +36,35 @@ function Navbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef(null);
 
   // Add a subtle shadow once the page has scrolled.
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Close mobile drawer on Escape key or outside click
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const handleClickOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [mobileMenuOpen]);
 
   // Choose links according to who is logged in
   let navLinks = GUEST_LINKS;
@@ -50,9 +72,12 @@ function Navbar() {
   if (currentUser?.role === 'provider') navLinks = PROVIDER_LINKS;
 
   // Badge on "My Bookings" = this user's active bookings
-  const activeCount = currentUser
-    ? bookings.filter((b) => b.userId === currentUser.id && (b.status === 'Pending' || b.status === 'Confirmed')).length
-    : 0;
+  const activeCount = useMemo(() => {
+    if (!currentUser) return 0;
+    return bookings.filter(
+      (b) => b.userId === currentUser.id && (b.status === 'Pending' || b.status === 'Confirmed')
+    ).length;
+  }, [bookings, currentUser]);
 
   const accountPath = currentUser?.role === 'provider' ? '/provider' : '/profile';
 
@@ -70,14 +95,16 @@ function Navbar() {
     showToast('You have been logged out.', 'info');
   };
 
-  const renderLinks = (className) =>
+  const renderLinks = (baseClass) =>
     navLinks.map((link) => (
       <li key={link.label}>
         <NavLink
           to={link.path}
           end={link.path === '/'}
           onClick={closeMobileMenu}
-          className={({ isActive }) => `${className} ${isActive ? 'active' : ''}`}
+          className={({ isActive }) =>
+            [baseClass, isActive ? 'active' : ''].filter(Boolean).join(' ')
+          }
         >
           {link.label}
           {link.hasBadge && activeCount > 0 && <span className="nav-badge-count">{activeCount}</span>}
@@ -86,14 +113,14 @@ function Navbar() {
     ));
 
   return (
-    <header className={`navbar-header ${scrolled ? 'navbar-scrolled' : ''}`}>
+    <header ref={headerRef} className={`navbar-header ${scrolled ? 'navbar-scrolled' : ''}`}>
       <div className="navbar-container">
         <Link to="/" className="navbar-brand" onClick={closeMobileMenu}>
           <span className="brand-logo-icon">LS</span>
           <span className="brand-name">Local<span className="brand-accent">Serv</span></span>
         </Link>
 
-        <nav className="navbar-desktop-nav">
+        <nav className="navbar-desktop-nav" aria-label="Primary navigation">
           <ul className="nav-link-list">{renderLinks('nav-link-item')}</ul>
         </nav>
 
@@ -114,7 +141,9 @@ function Navbar() {
             type="button"
             className="mobile-toggle-btn"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label="Toggle menu"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
           >
             <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
             <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
@@ -124,7 +153,7 @@ function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="mobile-nav-drawer">
+        <div id="mobile-nav-drawer" className="mobile-nav-drawer">
           <ul className="mobile-links-list">{renderLinks('')}</ul>
           <div className="mobile-drawer-actions">
             {currentUser ? (

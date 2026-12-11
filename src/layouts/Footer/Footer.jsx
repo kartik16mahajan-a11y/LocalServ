@@ -1,39 +1,98 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { SERVICES_DATA, CITIES } from '../../data/servicesData';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import useLocalStorage from '../../hooks/useLocalStorage';
 import { isEmail } from '../../utils/validators';
+import Modal from '../../components/Modal';
 import './Footer.css';
+
+const POLICY_DETAILS = {
+  'Privacy Policy':
+    'LocalServ collects only the contact details and service address required to confirm your doorstep booking. Session data for this frontend demo is stored locally in your browser.',
+  'Terms of Service':
+    'All listed services include upfront starting rates and verified specialist dispatch. Bookings can be rescheduled or cancelled prior to specialist arrival from My Bookings.',
+  'Security & Background Check':
+    'Every LocalServ professional completes identity verification, address screening, and trade skill evaluation, backed by a 30-day rework guarantee.',
+};
 
 function Footer() {
   const { currentUser, openAuth } = useAuth();
   const { showToast } = useToast();
 
   const [cityInput, setCityInput] = useState('');
+  const [cityResult, setCityResult] = useState(null);
   const [emailInput, setEmailInput] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState(null);
+  const [subscribedEmails, setSubscribedEmails] = useLocalStorage('ls_newsletter', []);
+  const [activePolicy, setActivePolicy] = useState(null);
 
-  // Check if the typed city is one of our cities
+  const popularServices = useMemo(() => SERVICES_DATA.slice(0, 7), []);
+
+  // Check if the typed city or locality is one of our active cities
   const handleCityCheck = (e) => {
     e.preventDefault();
     const text = cityInput.trim().toLowerCase();
     if (!text) {
-      showToast('Please enter your city.', 'error');
+      const msg = 'Please enter your city name.';
+      setCityResult({ type: 'error', text: msg });
+      showToast(msg, 'error');
       return;
     }
-    const found = CITIES.find((c) => c.name.toLowerCase().includes(text) || text.includes(c.name.toLowerCase().split(' ')[0]));
-    if (found) showToast(`Good news! LocalServ is available in ${found.name}.`);
-    else showToast('Sorry, we are not in that city yet. Coming soon!', 'info');
+    if (text.length < 2) {
+      const msg = 'Please enter at least 2 characters.';
+      setCityResult({ type: 'error', text: msg });
+      showToast(msg, 'error');
+      return;
+    }
+
+    const found = CITIES.find(
+      (c) =>
+        c.name.toLowerCase().includes(text) ||
+        c.area.toLowerCase().includes(text) ||
+        text.includes(c.name.toLowerCase().split(' ')[0])
+    );
+
+    if (found) {
+      const msg = `Good news! LocalServ is available in ${found.name} (${found.area}).`;
+      setCityResult({ type: 'available', text: msg });
+      showToast(msg);
+    } else {
+      const msg = 'Sorry, we are not in that city yet. Coming soon!';
+      setCityResult({ type: 'unavailable', text: msg });
+      showToast(msg, 'info');
+    }
     setCityInput('');
+  };
+
+  const handleCityChipClick = (city) => {
+    const msg = `Active in ${city.name} — covering ${city.area}.`;
+    setCityResult({ type: 'available', text: msg });
+    showToast(msg, 'info');
   };
 
   const handleSubscribe = (e) => {
     e.preventDefault();
-    if (!isEmail(emailInput)) {
-      showToast('Please enter a valid email address.', 'error');
+    const email = emailInput.trim().toLowerCase();
+    if (!isEmail(email)) {
+      const msg = 'Please enter a valid email address.';
+      setNewsletterStatus({ type: 'error', text: msg });
+      showToast(msg, 'error');
       return;
     }
-    showToast('Subscribed! You will receive our latest offers.');
+
+    if (subscribedEmails.includes(email)) {
+      const msg = 'This email is already subscribed to LocalServ updates.';
+      setNewsletterStatus({ type: 'info', text: msg });
+      showToast(msg, 'info');
+      return;
+    }
+
+    setSubscribedEmails((prev) => [...prev, email]);
+    const msg = 'Subscribed! You will receive our latest offers.';
+    setNewsletterStatus({ type: 'success', text: msg });
+    showToast(msg);
     setEmailInput('');
   };
 
@@ -73,7 +132,7 @@ function Footer() {
           <div className="footer-col">
             <h4 className="footer-col-title">Popular Services</h4>
             <ul className="footer-links-list">
-              {SERVICES_DATA.slice(0, 7).map((srv) => (
+              {popularServices.map((srv) => (
                 <li key={srv.id}>
                   <Link to={`/services?search=${encodeURIComponent(srv.title)}`}>{srv.icon} {srv.title}</Link>
                 </li>
@@ -97,21 +156,56 @@ function Footer() {
             <h4 className="footer-col-title">Available Cities</h4>
             <div className="footer-cities-chips">
               {CITIES.map((city) => (
-                <span key={city.id} className="footer-city-tag">📍 {city.name}</span>
+                <button
+                  key={city.id}
+                  type="button"
+                  className="footer-city-tag"
+                  onClick={() => handleCityChipClick(city)}
+                >
+                  📍 {city.name}
+                </button>
               ))}
             </div>
 
             <h4 className="footer-col-title footer-col-title-spaced">Check Availability In Your City</h4>
-            <form className="footer-subscribe-form" onSubmit={handleCityCheck}>
-              <input type="text" placeholder="Enter your city" value={cityInput} onChange={(e) => setCityInput(e.target.value)} />
+            <form className="footer-subscribe-form" onSubmit={handleCityCheck} noValidate>
+              <input
+                type="text"
+                placeholder="Enter your city"
+                aria-label="Enter your city"
+                value={cityInput}
+                onChange={(e) => {
+                  setCityInput(e.target.value);
+                  if (cityResult) setCityResult(null);
+                }}
+              />
               <button type="submit">Check</button>
             </form>
+            {cityResult && (
+              <p className={`city-check-result ${cityResult.type}`} role="status">
+                {cityResult.text}
+              </p>
+            )}
 
             <h4 className="footer-col-title footer-col-title-spaced">Service Discounts & Updates</h4>
             <form className="footer-subscribe-form" onSubmit={handleSubscribe} noValidate>
-              <input type="email" placeholder="Enter your email" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} />
+              <input
+                type="email"
+                placeholder="Enter your email"
+                aria-label="Enter your email for updates"
+                value={emailInput}
+                onChange={(e) => {
+                  setEmailInput(e.target.value);
+                  if (newsletterStatus) setNewsletterStatus(null);
+                }}
+              />
               <button type="submit">Join</button>
             </form>
+            {newsletterStatus && (
+              <p className={`newsletter-feedback ${newsletterStatus.type}`} role="status">
+                {newsletterStatus.text}
+              </p>
+            )}
           </div>
         </div>
 
@@ -120,12 +214,31 @@ function Footer() {
             © {new Date().getFullYear()} LocalServ Technologies Pvt Ltd. All rights reserved. • Frontend Engineering Project (FEE)
           </p>
           <div className="legal-links">
-            <span>Privacy Policy</span><span className="dot">•</span>
-            <span>Terms of Service</span><span className="dot">•</span>
-            <span>Security & Background Check</span>
+            <button type="button" className="legal-link-btn" onClick={() => setActivePolicy('Privacy Policy')}>
+              Privacy Policy
+            </button>
+            <span className="dot">•</span>
+            <button type="button" className="legal-link-btn" onClick={() => setActivePolicy('Terms of Service')}>
+              Terms of Service
+            </button>
+            <span className="dot">•</span>
+            <button type="button" className="legal-link-btn" onClick={() => setActivePolicy('Security & Background Check')}>
+              Security & Background Check
+            </button>
           </div>
         </div>
       </div>
+
+      {activePolicy && (
+        <Modal title={activePolicy} onClose={() => setActivePolicy(null)}>
+          <p className="modal-text">{POLICY_DETAILS[activePolicy]}</p>
+          <div className="modal-actions">
+            <button type="button" className="btn btn-primary" onClick={() => setActivePolicy(null)}>
+              Got it
+            </button>
+          </div>
+        </Modal>
+      )}
     </footer>
   );
 }

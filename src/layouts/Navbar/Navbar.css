@@ -239,7 +239,21 @@
   height: 2.5px;
   background-color: var(--text-main);
   border-radius: 2px;
+  transform-origin: center;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mobile-toggle-btn .bar.open:nth-child(1) {
+  transform: translateY(8.25px) rotate(45deg);
+}
+
+.mobile-toggle-btn .bar.open:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.mobile-toggle-btn .bar.open:nth-child(3) {
+  transform: translateY(-8.25px) rotate(-45deg);
 }
 
 /* ── Mobile Drawer ──────────────────────────────────────────────────── */

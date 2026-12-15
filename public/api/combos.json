@@ -1,0 +1,42 @@
+[
+  {
+    "id": "combo-1",
+    "serviceId": "house-cleaning",
+    "icon": "🏡",
+    "title": "Home Care Elite Combo",
+    "desc": "Deep House Cleaning + AC Servicing + Plumbing Inspection",
+    "originalPrice": 1697,
+    "bundlePrice": 1299,
+    "save": "Save 25%"
+  },
+  {
+    "id": "combo-2",
+    "serviceId": "movers-packers",
+    "icon": "🚚",
+    "title": "New Home Shifting Setup",
+    "desc": "Movers & Packers + Electrician Fitting + Wall Touchup Painter",
+    "originalPrice": 3597,
+    "bundlePrice": 2799,
+    "save": "Save 22%"
+  },
+  {
+    "id": "combo-3",
+    "serviceId": "computer-repair",
+    "icon": "💻",
+    "title": "Smart Gadget & IT Care",
+    "desc": "Laptop Servicing + Mobile Screen Diagnostic + Wi-Fi Tuning",
+    "originalPrice": 1197,
+    "bundlePrice": 899,
+    "save": "Save 25%"
+  },
+  {
+    "id": "combo-4",
+    "serviceId": "home-chef",
+    "icon": "👨‍🍳",
+    "title": "Family Wellness & Chef",
+    "desc": "Home Chef Weekly Plan + Deep Kitchen Sanitization",
+    "originalPrice": 1498,
+    "bundlePrice": 1150,
+    "save": "Save 23%"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "basic",
+    "name": "LocalServ Standard",
+    "monthly": 0,
+    "yearly": 0,
+    "description": "Essential access to 20+ verified home and personal service professionals.",
+    "features": [
+      "Access to all 20+ service categories",
+      "Standard booking & verified dispatch",
+      "Transparent upfront fixed pricing",
+      "Standard customer support"
+    ]
+  },
+  {
+    "id": "plus",
+    "name": "LocalServ Premium Pass",
+    "monthly": 299,
+    "yearly": 2499,
+    "popular": true,
+    "description": "Maximum savings, zero inspection fees, and priority pro allocation for families.",
+    "features": [
+      "15% flat discount on all 20 categories",
+      "Priority express dispatch (under 25 mins)",
+      "Zero inspection & visit charges",
+      "₹25,000 complimentary damage cover",
+      "24/7 VIP priority support hotline",
+      "Free unlimited booking rescheduling"
+    ]
+  },
+  {
+    "id": "business",
+    "name": "LocalServ Enterprise / Villa",
+    "monthly": 799,
+    "yearly": 7999,
+    "description": "For large residences, offices, villas, and commercial property maintenance.",
+    "features": [
+      "Dedicated relationship manager",
+      "Monthly routine electrical & plumbing audit",
+      "2 free deep cleaning sessions per year",
+      "20% discount on all on-demand repairs",
+      "Itemized business GST invoices",
+      "₹50,000 extended damage insurance"
+    ]
+  }
+]

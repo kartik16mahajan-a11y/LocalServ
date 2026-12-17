@@ -1,0 +1,22 @@
+import { describe, it, expect } from 'vitest';
+import { SERVICES_DATA as allServices } from '../data/servicesData';
+import { filterServicesByQuery } from './search';
+
+describe('filterServicesByQuery', () => {
+  it('returns only AC Repair when searching "AC Repair" across all 25 services', () => {
+    const matches = filterServicesByQuery(allServices, 'AC Repair');
+    expect(matches.map((s) => s.title)).toEqual(['AC Repair']);
+  });
+
+  it('returns all repair-related services when searching "repair"', () => {
+    const matches = filterServicesByQuery(allServices, 'repair');
+    expect(matches.length).toBeGreaterThan(4);
+    expect(matches.some((s) => s.title === 'Electrician')).toBe(true);
+    expect(matches.some((s) => s.title === 'AC Repair')).toBe(true);
+  });
+
+  it('returns partial prefix matches like "elec"', () => {
+    const matches = filterServicesByQuery(allServices, 'elec');
+    expect(matches.map((s) => s.title)).toEqual(['Electrician']);
+  });
+});

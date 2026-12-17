@@ -26,7 +26,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
   margin-bottom: 4.5rem;
 }
 
@@ -48,7 +47,7 @@
 }
 
 .partner-banner-text p {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.55);
   font-size: 0.92rem;
 }
 
@@ -88,23 +87,6 @@
   font-weight: 800;
   color: #ffffff;
   margin-bottom: 1rem;
-  text-decoration: none;
-}
-
-/* LS logo badge in footer */
-.brand-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--brand-gradient);
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
 }
 
 .brand-grad {
@@ -116,7 +98,7 @@
 
 .footer-bio {
   font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.5);
   line-height: 1.65;
   margin-bottom: 1.5rem;
 }
@@ -130,7 +112,7 @@
 .trust-pill {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 0.73rem;
   font-weight: 600;
   padding: 0.28rem 0.65rem;
@@ -153,7 +135,7 @@
 }
 
 .footer-links-list a {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.5);
   font-size: 0.88rem;
   transition: all 0.2s ease;
   text-decoration: none;
@@ -172,20 +154,17 @@
 
 .footer-city-tag {
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.55);
   font-size: 0.75rem;
-  font-family: inherit;
   padding: 0.3rem 0.65rem;
   border-radius: var(--radius-full);
-  cursor: pointer;
   transition: all 0.2s;
 }
 
 .footer-city-tag:hover {
-  background: rgba(99, 102, 241, 0.2);
-  border-color: rgba(129, 140, 248, 0.4);
-  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.15);
+  color: #a5b4fc;
 }
 
 .footer-subscribe-form {
@@ -208,11 +187,11 @@
 }
 
 .footer-subscribe-form input:focus {
-  border-color: rgba(99, 102, 241, 0.6);
+  border-color: rgba(99, 102, 241, 0.5);
 }
 
 .footer-subscribe-form input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.3);
 }
 
 .footer-subscribe-form button {
@@ -232,8 +211,80 @@
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
 }
 
+.newsletter-success {
+  font-size: 0.78rem;
+  color: #4ade80;
+  margin-top: 0.4rem;
+}
+
 .footer-col-title-spaced {
   margin-top: 1.5rem;
+}
+
+.city-check-result {
+  font-size: 0.78rem;
+  margin-top: 0.5rem;
+  line-height: 1.4;
+}
+
+.city-check-result.available { color: #4ade80; }
+.city-check-result.unavailable { color: #fbbf24; }
+
+.footer-bottom-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.copyright-text { color: rgba(255, 255, 255, 0.3); }
+
+.legal-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.dot { color: rgba(255, 255, 255, 0.15); }
+
+@media (max-width: 1024px) {
+  .footer-main-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+  .footer-partner-banner {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+    padding: 2rem;
+  }
+  .partner-cta-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-main-grid { grid-template-columns: 1fr; }
+  .footer-bottom-bar {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+}
+
+/* LS logo badge in footer */
+.brand-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--brand-gradient); color: #ffffff;
+  font-size: 0.88rem; font-weight: 800; letter-spacing: -0.04em;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
 }
 
 .city-check-result,
@@ -258,35 +309,12 @@
   color: #f87171;
 }
 
-.footer-bottom-bar {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.copyright-text {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.legal-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.8rem;
-}
-
 .legal-link-btn {
   background: none;
   border: none;
   padding: 0;
   font: inherit;
-  color: rgba(255, 255, 255, 0.5);
+  color: #cbd5e1;
   cursor: pointer;
   transition: color 0.2s;
 }
@@ -294,39 +322,4 @@
 .legal-link-btn:hover {
   color: #ffffff;
   text-decoration: underline;
-}
-
-.dot {
-  color: rgba(255, 255, 255, 0.2);
-}
-
-@media (max-width: 1024px) {
-  .footer-main-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 2.5rem;
-  }
-
-  .footer-partner-banner {
-    flex-direction: column;
-    gap: 1.5rem;
-    align-items: flex-start;
-    padding: 2rem;
-  }
-
-  .partner-cta-btn {
-    width: 100%;
-    text-align: center;
-  }
-}
-
-@media (max-width: 768px) {
-  .footer-main-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-bottom-bar {
-    flex-direction: column;
-    gap: 1rem;
-    text-align: center;
-  }
 }

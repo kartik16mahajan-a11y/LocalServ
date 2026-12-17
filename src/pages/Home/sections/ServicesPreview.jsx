@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
-import { SERVICES_DATA } from '../../../data/servicesData';
 import { useData } from '../../../context/DataContext';
 import { formatPrice } from '../../../utils/format';
 
 function ServicesPreview() {
-  const { startBooking } = useData();
+  const { services, startBooking } = useData();
 
   // Only 4 popular services on the homepage keeps it clean
-  const popularServices = SERVICES_DATA.filter((s) => s.popular).slice(0, 4);
+  const popularServices = services.filter((s) => s.popular).slice(0, 4);
 
   return (
     <section className="services-preview-section section-wrapper">
@@ -23,22 +22,43 @@ function ServicesPreview() {
         <div className="preview-cards-grid">
           {popularServices.map((service) => (
             <div key={service.id} className="preview-card">
-              <div className="preview-card-top">
-                <div className="preview-icon-box">{service.icon}</div>
-                <span className="preview-eta">{service.eta}</span>
+              <div className="preview-card-media">
+                {service.image ? (
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="preview-card-img"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="preview-icon-fallback">{service.icon}</div>
+                )}
+                <span className="preview-media-category">{service.categoryLabel || 'Service'}</span>
+                <span className="preview-eta-pill">{service.eta}</span>
               </div>
 
-              <h3 className="preview-card-title">{service.title}</h3>
-              <p className="preview-card-tagline">{service.tagline}</p>
-
-              <div className="preview-card-footer">
-                <div className="preview-pricing">
-                  <span className="preview-price-label">Starts at</span>
-                  <span className="preview-price-val">{formatPrice(service.startingPrice)}</span>
+              <div className="preview-card-body">
+                <div className="preview-rating-row">
+                  <span className="preview-star">★</span>
+                  <strong>{service.rating}</strong>
+                  <span>({service.reviewsCount.toLocaleString('en-IN')} reviews)</span>
                 </div>
-                <button type="button" className="preview-book-btn" onClick={() => startBooking(service)}>
-                  Book Now
-                </button>
+
+                <h3 className="preview-card-title">{service.title}</h3>
+                <p className="preview-card-tagline">{service.tagline}</p>
+
+                <div className="preview-card-footer">
+                  <div className="preview-pricing">
+                    <span className="preview-price-label">Starts at</span>
+                    <span className="preview-price-val">
+                      {formatPrice(service.startingPrice)}
+                      <span className="preview-price-unit"> /{service.priceUnit}</span>
+                    </span>
+                  </div>
+                  <button type="button" className="preview-book-btn" onClick={() => startBooking(service)}>
+                    Book Now
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -46,7 +66,7 @@ function ServicesPreview() {
 
         <div className="view-all-services-bar">
           <Link to="/services" className="view-all-services-btn">
-            <span>Explore all {SERVICES_DATA.length} services</span>
+            <span>Explore all {services.length} services</span>
             <span>→</span>
           </Link>
         </div>

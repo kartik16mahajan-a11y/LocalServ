@@ -70,7 +70,7 @@ src/
 | React Router, nested/dynamic routes, 404 | `App.jsx`, `useNavigate`, `useLocation`, `useSearchParams`, `NavLink` |
 | Protected routes                        | `ProtectedRoute` (user-only and provider-only pages) |
 | Context API, global vs local state      | `AuthContext`, `DataContext`, `ToastContext` |
-| Error / success handling in state       | toasts + login error messages in `AuthModal` (loading states are planned for Phase 3, when real API calls are added) |
+| Error / success handling in state       | toasts, login errors and submission feedback in `AuthModal`; API states in `PlansPage` |
 | Controlled forms + validation strategies | `AuthModal`, `BookingModal`, review form, profile forms |
 | Reusable input components               | `InputField`, `SelectField`, `TextareaField`, `RatingPicker` |
 | Modal, tabs, toast, search/filter/sort  | `Modal`, dashboard & booking tabs, `ToastContext`, Services/Reviews pages |
@@ -79,7 +79,7 @@ src/
 > Note: passwords are stored as plain text in localStorage only because this is a front-end demo with no backend.
 > A real app would hash passwords on a server.
 
-## Aakash's part: Provider Dashboard + Plans & Combos
+## Member 4 (Aakash): Provider Dashboard, Plans, Login and Authentication UI
 
 | Rubric area | Where |
 |-------------|-------|
@@ -87,6 +87,7 @@ src/
 | Redux Toolkit + `createAsyncThunk` | `src/store/plansSlice.js` |
 | Hooks `useMemo`, `useRef`, `useCallback`, `memo` | `ProviderDashboard`, `PlansPage`, `StatCard` |
 | Component composition (`children`) | `JobCard`, `EmptyState` |
+| Login and authentication UI | `AuthModal`, `AuthContext` |
 | Lazy loading / code splitting | `React.lazy` + `Suspense` in `App.jsx` |
-| Testing (Vitest + React Testing Library) | `PlansPage.test.jsx`, `ProviderDashboard.test.jsx` |
+| Testing (Vitest + React Testing Library) | `AuthModal.test.jsx`, `PlansPage.test.jsx`, `ProviderDashboard.test.jsx` |
 | Environment variables, deployment | `.env.example`, `vercel.json` |

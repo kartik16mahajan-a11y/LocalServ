@@ -15,3 +15,18 @@ async function getJSON(url) {
 
 export const fetchPlansApi = () => getJSON(`${BASE}api/plans.json`);
 export const fetchCombosApi = () => getJSON(`${BASE}api/combos.json`);
+
+// Third-party API: India Post pincode lookup (used in Provider Dashboard).
+// Returns an array of places (empty array when pincode is not found).
+export async function lookupPincode(pincode) {
+  const base = import.meta.env.VITE_PINCODE_API || 'https://api.postalpincode.in/pincode';
+  const data = await getJSON(`${base}/${encodeURIComponent(pincode)}`);
+  const result = data[0];
+  if (!result || result.Status !== 'Success' || !result.PostOffice?.length) return [];
+
+  return result.PostOffice.map((po) => ({
+    name: po.Name,
+    district: po.District,
+    state: po.State,
+  }));
+}

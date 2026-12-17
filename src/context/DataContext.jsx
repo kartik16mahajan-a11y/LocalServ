@@ -4,6 +4,8 @@ import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { SEED_BOOKINGS, SEED_REVIEWS } from '../data/seedData';
 
+import { SERVICES_DATA, CITIES } from '../data/servicesData';
+
 // Context API (global state): bookings and reviews, stored in localStorage.
 // Users and providers both read from the same bookings list - that is how a
 // booking made by a user shows up as a request on the provider dashboard.
@@ -41,6 +43,7 @@ export function DataProvider({ children }) {
   const addReview = (review) => setReviews((prev) => [review, ...prev]);
 
   const value = {
+    services: SERVICES_DATA, cities: CITIES,
     bookings, reviews,
     bookingTarget, startBooking, closeBooking,
     addBooking, updateBooking, addReview,

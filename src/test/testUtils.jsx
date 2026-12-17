@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { ThemeProvider } from '../context/ThemeContext';
 import { ToastProvider } from '../context/ToastContext';
 import { AuthProvider } from '../context/AuthContext';
 import { DataProvider } from '../context/DataContext';
@@ -13,14 +14,16 @@ function LocationDisplay() {
 export function renderWithProviders(ui, { route = '/' } = {}) {
   return render(
     <MemoryRouter initialEntries={[route]}>
-      <ToastProvider>
-        <AuthProvider>
-          <DataProvider>
-            {ui}
-            <LocationDisplay />
-          </DataProvider>
-        </AuthProvider>
-      </ToastProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <DataProvider>
+              {ui}
+              <LocationDisplay />
+            </DataProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
     </MemoryRouter>
   );
 }

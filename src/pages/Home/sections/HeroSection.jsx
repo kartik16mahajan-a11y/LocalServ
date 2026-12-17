@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { SERVICES_DATA, CITIES } from '../../../data/servicesData';
+import useDebounce from '../../../hooks/useDebounce';
+import { filterServicesByQuery } from '../../../utils/search';
 import { useData } from '../../../context/DataContext';
 
 const POPULAR_SEARCHES = [
@@ -12,7 +13,7 @@ const POPULAR_SEARCHES = [
 ];
 
 function HeroSection() {
-  const { reviews } = useData();
+  const { reviews, services, cities } = useData();
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -20,15 +21,11 @@ function HeroSection() {
   const navigate = useNavigate();
   const inputRef = useRef(null);
 
+  const debouncedQuery = useDebounce(query, 200);
   const suggestions = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return [];
-    return SERVICES_DATA.filter(
-      (s) =>
-        s.title.toLowerCase().includes(trimmed) ||
-        s.tagline.toLowerCase().includes(trimmed)
-    ).slice(0, 5);
-  }, [query]);
+    if (!debouncedQuery.trim() || query !== debouncedQuery) return [];
+    return filterServicesByQuery(services, debouncedQuery).slice(0, 5);
+  }, [services, query, debouncedQuery]);
 
   const averageRating = useMemo(() => {
     if (!reviews || reviews.length === 0) return '4.9';
@@ -121,7 +118,7 @@ function HeroSection() {
 
           <p className="hero-description">
             Book background-checked electricians, plumbers, cleaners, chefs and
-            tutors with fixed pricing and on-time arrival — across {CITIES.length} cities.
+            tutors with fixed pricing and on-time arrival — across {cities.length} cities.
           </p>
 
           {/* Search card */}
@@ -137,7 +134,7 @@ function HeroSection() {
                   aria-label="Select city"
                 >
                   <option value="">All Cities</option>
-                  {CITIES.map((c) => (
+                  {cities.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
@@ -246,7 +243,7 @@ function HeroSection() {
           {/* Stats */}
           <div className="hero-stats-row">
             <div className="hero-stat">
-              <strong>{SERVICES_DATA.length}+</strong>
+              <strong>{services.length}+</strong>
               <span>Service Categories</span>
             </div>
             <div className="hero-stat-divider" />
@@ -256,7 +253,7 @@ function HeroSection() {
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
-              <strong>{CITIES.length}</strong>
+              <strong>{cities.length}</strong>
               <span>Cities Served</span>
             </div>
             <div className="hero-stat-divider" />

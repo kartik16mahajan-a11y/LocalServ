@@ -4,6 +4,16 @@ import Navbar from './Navbar';
 import { renderWithProviders } from '../../test/testUtils';
 
 describe('Navbar', () => {
+  it('toggles dark mode and returns to the system default', () => {
+    renderWithProviders(<Navbar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('ls_theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(localStorage.getItem('ls_theme')).toBeNull();
+  });
+
   it('renders guest links and login button when logged out', () => {
     renderWithProviders(<Navbar />);
 

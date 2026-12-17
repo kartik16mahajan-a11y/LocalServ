@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { PLANS, COMBOS } from '../../data/servicesData';
+import { useEffect, useMemo, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { loadPlansAndCombos, setBillingCycle } from '../../store/plansSlice';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
@@ -11,22 +12,38 @@ function PlansPage() {
   const { startBooking } = useData();
   const { showToast } = useToast();
 
-  const [billingCycle, setBillingCycle] = useState('Monthly'); // 'Monthly' | 'Yearly'
+  // Redux Toolkit: read the plans state and get dispatch to change it
+  const dispatch = useDispatch();
+  const { plans, combos, billingCycle, status, error } = useSelector((state) => state.plans);
+
+  // Fetch plans + combos from the REST API the first time the page opens
+  useEffect(() => {
+    if (status === 'idle') dispatch(loadPlansAndCombos());
+  }, [status, dispatch]);
 
   // Plan the logged-in user has chosen (guests and providers see none)
   const activePlanId = currentUser?.role === 'user' ? currentUser.plan : null;
 
-  const handleChoosePlan = (plan) => {
-    if (!currentUser) {
-      showToast('Please login to choose a plan.', 'info');
-      openAuth('login', 'user');
-    } else if (currentUser.role === 'provider') {
-      showToast('Plans are available for user accounts only.', 'error');
-    } else {
-      updateUser({ plan: plan.id });
-      showToast(`You are now on ${plan.name}.`);
-    }
-  };
+  // useMemo: work out the saved amount for each combo only when combos change
+  const combosWithSavings = useMemo(
+    () => combos.map((c) => ({ ...c, savedAmount: c.originalPrice - c.bundlePrice })),
+    [combos]
+  );
+
+  const handleChoosePlan = useCallback(
+    (plan) => {
+      if (!currentUser) {
+        showToast('Please login to choose a plan.', 'info');
+        openAuth('login', 'user');
+      } else if (currentUser.role === 'provider') {
+        showToast('Plans are available for user accounts only.', 'error');
+      } else {
+        updateUser({ plan: plan.id });
+        showToast(`You are now on ${plan.name}.`);
+      }
+    },
+    [currentUser, openAuth, updateUser, showToast]
+  );
 
   // A combo is booked like a normal service
   const handleBookCombo = (combo) => {
@@ -39,40 +56,35 @@ function PlansPage() {
     });
   };
 
-  return (
-    <div className="plans-page-root">
-      <div className="plans-page-header">
-        <div className="container">
-          <span className="section-badge">Membership & Savings</span>
-          <h1 className="section-title">Transparent Membership & Combos</h1>
-          <p className="section-subtitle">
-            Unlock exclusive discounts, zero inspection fees and priority arrival with LocalServ Premium.
-          </p>
-
-          <div className="billing-toggle-container">
-            <div className="billing-toggle">
-              <button
-                type="button"
-                className={billingCycle === 'Monthly' ? 'toggle-btn active' : 'toggle-btn'}
-                onClick={() => setBillingCycle('Monthly')}
-              >
-                Monthly Billing
-              </button>
-              <button
-                type="button"
-                className={billingCycle === 'Yearly' ? 'toggle-btn active' : 'toggle-btn'}
-                onClick={() => setBillingCycle('Yearly')}
-              >
-                Yearly Billing <span className="discount-pill">Save 30%</span>
-              </button>
-            </div>
-          </div>
-        </div>
+  // ---- the 4 states of an API call: loading, error, empty, success ----
+  let content;
+  if (status === 'idle' || status === 'loading') {
+    content = (
+      <div className="api-state" role="status">
+        <div className="api-spinner" />
+        <p>Loading plans and combos...</p>
       </div>
-
-      <div className="container">
+    );
+  } else if (status === 'failed') {
+    content = (
+      <div className="api-state api-state-error" role="alert">
+        <p>Could not load plans: {error}</p>
+        <button type="button" className="btn btn-primary" onClick={() => dispatch(loadPlansAndCombos())}>
+          Try again
+        </button>
+      </div>
+    );
+  } else if (plans.length === 0 && combos.length === 0) {
+    content = (
+      <div className="api-state">
+        <p>No plans are available right now. Please check back soon.</p>
+      </div>
+    );
+  } else {
+    content = (
+      <>
         <div className="plans-grid">
-          {PLANS.map((plan) => {
+          {plans.map((plan) => {
             const price = billingCycle === 'Monthly' ? plan.monthly : plan.yearly;
             const isCurrent = activePlanId === plan.id;
             return (
@@ -123,15 +135,15 @@ function PlansPage() {
           })}
         </div>
 
-        <div className="combos-wrapper">
+        <section className="combos-wrapper" aria-labelledby="combos-heading">
           <div className="combos-header">
             <span className="section-badge">Value Bundles</span>
-            <h2 className="combos-title">Economical Service Combos</h2>
+            <h2 className="combos-title" id="combos-heading">Economical Service Combos</h2>
             <p className="combos-desc">Bundle everyday services together and enjoy instant savings.</p>
           </div>
 
           <div className="combos-grid">
-            {COMBOS.map((combo) => (
+            {combosWithSavings.map((combo) => (
               <div className="combo-card" key={combo.id}>
                 <div className="combo-top">
                   <div className="combo-icon">{combo.icon}</div>
@@ -139,6 +151,7 @@ function PlansPage() {
                 </div>
                 <h4 className="combo-name">{combo.title}</h4>
                 <p className="combo-detail">{combo.desc}</p>
+                <p className="combo-saved">You save {formatPrice(combo.savedAmount)}</p>
 
                 <div className="combo-footer">
                   <div className="combo-pricing">
@@ -152,8 +165,45 @@ function PlansPage() {
               </div>
             ))}
           </div>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <div className="plans-page-root">
+      <div className="plans-page-header">
+        <div className="container">
+          <span className="section-badge">Membership & Savings</span>
+          <h1 className="section-title">Transparent Membership & Combos</h1>
+          <p className="section-subtitle">
+            Unlock exclusive discounts, zero inspection fees and priority arrival with LocalServ Premium.
+          </p>
+
+          <div className="billing-toggle-container">
+            <div className="billing-toggle" role="group" aria-label="Billing cycle">
+              <button
+                type="button"
+                className={billingCycle === 'Monthly' ? 'toggle-btn active' : 'toggle-btn'}
+                aria-pressed={billingCycle === 'Monthly'}
+                onClick={() => dispatch(setBillingCycle('Monthly'))}
+              >
+                Monthly Billing
+              </button>
+              <button
+                type="button"
+                className={billingCycle === 'Yearly' ? 'toggle-btn active' : 'toggle-btn'}
+                aria-pressed={billingCycle === 'Yearly'}
+                onClick={() => dispatch(setBillingCycle('Yearly'))}
+              >
+                Yearly Billing <span className="discount-pill">Save 30%</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
+
+      <div className="container">{content}</div>
     </div>
   );
 }

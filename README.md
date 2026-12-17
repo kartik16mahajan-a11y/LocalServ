@@ -78,3 +78,15 @@ src/
 
 > Note: passwords are stored as plain text in localStorage only because this is a front-end demo with no backend.
 > A real app would hash passwords on a server.
+
+## Aakash's part: Provider Dashboard + Plans & Combos
+
+| Rubric area | Where |
+|-------------|-------|
+| REST API (fetch, async/await, loading / error / empty / success) | `src/api/localservApi.js`, `public/api/*.json`, `PlansPage`, `PincodeLookup` |
+| Redux Toolkit + `createAsyncThunk` | `src/store/plansSlice.js` |
+| Hooks `useMemo`, `useRef`, `useCallback`, `memo` | `ProviderDashboard`, `PlansPage`, `StatCard` |
+| Component composition (`children`) | `JobCard`, `EmptyState` |
+| Lazy loading / code splitting | `React.lazy` + `Suspense` in `App.jsx` |
+| Testing (Vitest + React Testing Library) | `PlansPage.test.jsx`, `ProviderDashboard.test.jsx` |
+| Environment variables, deployment | `.env.example`, `vercel.json` |

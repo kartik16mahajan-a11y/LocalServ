@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Navbar from './layouts/Navbar/Navbar';
@@ -10,11 +10,13 @@ import BookingModal from './components/BookingModal';
 import HomePage from './pages/Home/HomePage';
 import ServicesPage from './pages/Services/ServicesPage';
 import BookingsPage from './pages/Bookings/BookingsPage';
-import PlansPage from './pages/Plans/PlansPage';
 import ReviewsPage from './pages/Reviews/ReviewsPage';
 import ConsumerProfile from './pages/ConsumerProfile/ConsumerProfile';
-import ProviderDashboard from './pages/ProviderDashboard/ProviderDashboard';
 import NotFound from './pages/NotFound/NotFound';
+
+// Load these less frequently used pages only when their routes are visited.
+const PlansPage = lazy(() => import('./pages/Plans/PlansPage'));
+const ProviderDashboard = lazy(() => import('./pages/ProviderDashboard/ProviderDashboard'));
 
 import { useAuth } from './context/AuthContext';
 import { useData } from './context/DataContext';
@@ -39,6 +41,7 @@ function App() {
       <Navbar />
 
       <main className="main-content-body">
+        <Suspense fallback={<div className="api-state" role="status">Loading page...</div>}>
         <Routes>
           {/* Public pages */}
           <Route path="/" element={<HomePage />} />
@@ -56,6 +59,7 @@ function App() {
           {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
 
       <Footer />

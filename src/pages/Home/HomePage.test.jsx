@@ -17,14 +17,14 @@ describe('HomePage', () => {
     expect(screen.getByText('Loved by 50,000+ Happy Customers')).toBeInTheDocument();
   });
 
-  it('shows autocomplete suggestions when typing and closes on Escape', () => {
+  it('shows autocomplete suggestions when typing and closes on Escape', async () => {
     renderWithProviders(<HomePage />);
 
     const searchInput = screen.getByLabelText('Search services');
     fireEvent.focus(searchInput);
     fireEvent.change(searchInput, { target: { value: 'Plumber' } });
 
-    expect(screen.getByRole('listbox', { name: 'Service suggestions' })).toBeInTheDocument();
+    expect(await screen.findByRole('listbox', { name: 'Service suggestions' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /Plumber/i })).toBeInTheDocument();
 
     fireEvent.keyDown(searchInput, { key: 'Escape' });

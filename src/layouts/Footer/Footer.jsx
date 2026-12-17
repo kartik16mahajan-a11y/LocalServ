@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { SERVICES_DATA, CITIES } from '../../data/servicesData';
+import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import useLocalStorage from '../../hooks/useLocalStorage';
@@ -28,7 +28,8 @@ function Footer() {
   const [subscribedEmails, setSubscribedEmails] = useLocalStorage('ls_newsletter', []);
   const [activePolicy, setActivePolicy] = useState(null);
 
-  const popularServices = useMemo(() => SERVICES_DATA.slice(0, 7), []);
+  const { services, cities } = useData();
+  const popularServices = useMemo(() => services.slice(0, 7), [services]);
 
   // Check if the typed city or locality is one of our active cities
   const handleCityCheck = (e) => {
@@ -47,7 +48,7 @@ function Footer() {
       return;
     }
 
-    const found = CITIES.find(
+    const found = cities.find(
       (c) =>
         c.name.toLowerCase().includes(text) ||
         c.area.toLowerCase().includes(text) ||
@@ -115,7 +116,7 @@ function Footer() {
 
         <div className="footer-main-grid">
           <div className="footer-col brand-col">
-            <Link to="/" className="footer-brand">
+            <Link to="/" className="footer-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
               <span className="brand-icon">LS</span>
               <span className="brand-title">Local<span className="brand-grad">Serv</span></span>
             </Link>
@@ -155,7 +156,7 @@ function Footer() {
           <div className="footer-col">
             <h4 className="footer-col-title">Available Cities</h4>
             <div className="footer-cities-chips">
-              {CITIES.map((city) => (
+              {cities.map((city) => (
                 <button
                   key={city.id}
                   type="button"

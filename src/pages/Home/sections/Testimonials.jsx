@@ -1,20 +1,19 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../../../context/DataContext';
-import { SERVICES_DATA } from '../../../data/servicesData';
 import { formatDate } from '../../../utils/format';
 
 // Shows the 3 newest reviews from the shared reviews list.
 // Reviews added on the Reviews page appear here automatically.
 function Testimonials() {
-  const { reviews } = useData();
+  const { reviews, services } = useData();
 
   const latest = useMemo(
     () => [...reviews].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
     [reviews]
   );
 
-  const getServiceTitle = (id) => SERVICES_DATA.find((s) => s.id === id)?.title || 'Service';
+  const getServiceTitle = (id) => services.find((s) => s.id === id)?.title || 'Service';
 
   return (
     <section className="testimonials-section section-wrapper">

@@ -1,5 +1,7 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { createStore } from '../store/store';
 import { ToastProvider } from '../context/ToastContext';
 import { AuthProvider } from '../context/AuthContext';
 import { DataProvider } from '../context/DataContext';
@@ -12,15 +14,17 @@ function LocationDisplay() {
 
 export function renderWithProviders(ui, { route = '/' } = {}) {
   return render(
-    <MemoryRouter initialEntries={[route]}>
-      <ToastProvider>
-        <AuthProvider>
-          <DataProvider>
-            {ui}
-            <LocationDisplay />
-          </DataProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </MemoryRouter>
+    <Provider store={createStore()}>
+      <MemoryRouter initialEntries={[route]}>
+        <ToastProvider>
+          <AuthProvider>
+            <DataProvider>
+              {ui}
+              <LocationDisplay />
+            </DataProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    </Provider>
   );
 }

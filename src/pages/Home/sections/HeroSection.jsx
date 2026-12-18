@@ -1,90 +1,48 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useData } from '../../../context/DataContext';
 import useDebounce from '../../../hooks/useDebounce';
 import { filterServicesByQuery } from '../../../utils/search';
-import { useData } from '../../../context/DataContext';
 
-const POPULAR_SEARCHES = [
-  { label: 'Electrician', query: 'Electrician', icon: '⚡' },
-  { label: 'Plumber', query: 'Plumber', icon: '🔧' },
-  { label: 'House Cleaning', query: 'House Cleaning', icon: '🧹' },
-  { label: 'AC Repair', query: 'AC', icon: '❄️' },
-  { label: 'Home Chef', query: 'Home Chef', icon: '👨‍🍳' },
-];
+const POPULAR_SEARCHES = ['Electrician', 'Plumber', 'House Cleaning', 'AC Repair', 'Home Chef'];
 
 function HeroSection() {
-  const { reviews, services, cities } = useData();
+  const { services, cities } = useData();
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const navigate = useNavigate();
   const inputRef = useRef(null);
 
+  // Debounce search input before filtering autocomplete suggestions
   const debouncedQuery = useDebounce(query, 200);
+
   const suggestions = useMemo(() => {
-    if (!debouncedQuery.trim() || query !== debouncedQuery) return [];
+    if (!debouncedQuery.trim()) return [];
     return filterServicesByQuery(services, debouncedQuery).slice(0, 5);
-  }, [services, query, debouncedQuery]);
-
-  const averageRating = useMemo(() => {
-    if (!reviews || reviews.length === 0) return '4.9';
-    const total = reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0);
-    return (total / reviews.length).toFixed(1);
-  }, [reviews]);
-
-  const buildServicesUrl = (searchText = '') => {
-    const params = new URLSearchParams();
-    if (searchText) params.set('search', searchText);
-    if (selectedCity) params.set('city', selectedCity);
-    const qs = params.toString();
-    return qs ? `/services?${qs}` : '/services';
-  };
+  }, [debouncedQuery, services]);
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (highlightedIndex >= 0 && suggestions[highlightedIndex]) {
-      handleSuggestionClick(suggestions[highlightedIndex].title);
-      return;
-    }
-    navigate(buildServicesUrl(query.trim()));
+    const text = query.trim();
+    navigate(text ? `/services?search=${encodeURIComponent(text)}` : '/services');
     setShowSuggestions(false);
-    setHighlightedIndex(-1);
   };
 
   const handleSuggestionClick = (title) => {
     setQuery(title);
     setShowSuggestions(false);
-    setHighlightedIndex(-1);
-    navigate(buildServicesUrl(title));
+    navigate(`/services?search=${encodeURIComponent(title)}`);
   };
 
   const handleQuickSearch = (term) => {
-    navigate(buildServicesUrl(term));
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Escape') {
-      setShowSuggestions(false);
-      setHighlightedIndex(-1);
-      return;
-    }
-    if (!showSuggestions || suggestions.length === 0) return;
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setHighlightedIndex((prev) => (prev + 1) % suggestions.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setHighlightedIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
-    }
+    navigate(`/services?search=${encodeURIComponent(term)}`);
   };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (inputRef.current && !inputRef.current.contains(e.target)) {
         setShowSuggestions(false);
-        setHighlightedIndex(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -105,7 +63,7 @@ function HeroSection() {
             <span className="trust-badge-dot" />
             <span>Verified local service professionals</span>
             <span className="trust-badge-sep">·</span>
-            <span className="trust-badge-highlight">{averageRating}★ avg rating</span>
+            <span className="trust-badge-highlight">4.9★ avg rating</span>
           </div>
 
           {/* Heading */}
@@ -126,7 +84,7 @@ function HeroSection() {
             <form className="hero-search-form" onSubmit={handleSearch}>
               {/* City picker */}
               <div className="hero-city-select-wrap">
-                <span className="hero-input-icon" aria-hidden="true">📍</span>
+                <span className="hero-input-icon">📍</span>
                 <select
                   value={selectedCity}
                   onChange={(e) => setSelectedCity(e.target.value)}
@@ -144,35 +102,23 @@ function HeroSection() {
 
               {/* Autocomplete search */}
               <div className="hero-query-wrap" ref={inputRef}>
-                <span className="hero-input-icon" aria-hidden="true">🔍</span>
+                <span className="hero-input-icon">🔍</span>
                 <input
                   type="text"
                   placeholder="What do you need? e.g. plumber, cleaning..."
                   value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setShowSuggestions(true);
-                    setHighlightedIndex(-1);
-                  }}
+                  onChange={(e) => { setQuery(e.target.value); setShowSuggestions(true); }}
                   onFocus={() => setShowSuggestions(true)}
-                  onKeyDown={handleKeyDown}
                   className="hero-query-input"
                   aria-label="Search services"
-                  aria-expanded={showSuggestions && suggestions.length > 0}
-                  aria-controls="hero-suggestions-list"
-                  aria-autocomplete="list"
                   autoComplete="off"
                 />
                 {query && (
                   <button
                     type="button"
                     className="hero-clear-btn"
-                    onClick={() => {
-                      setQuery('');
-                      setShowSuggestions(false);
-                      setHighlightedIndex(-1);
-                    }}
-                    aria-label="Clear search"
+                    onClick={() => { setQuery(''); setShowSuggestions(false); }}
+                    aria-label="Clear"
                   >
                     ✕
                   </button>
@@ -180,22 +126,16 @@ function HeroSection() {
 
                 {/* Dropdown suggestions */}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div
-                    id="hero-suggestions-list"
-                    className="hero-suggestions-dropdown"
-                    role="listbox"
-                    aria-label="Service suggestions"
-                  >
-                    {suggestions.map((s, idx) => (
+                  <div className="hero-suggestions-dropdown" role="listbox" aria-label="Service suggestions">
+                    {suggestions.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         role="option"
-                        aria-selected={highlightedIndex === idx}
-                        className={`hero-suggestion-item ${highlightedIndex === idx ? 'is-highlighted' : ''}`}
+                        className="hero-suggestion-item"
                         onClick={() => handleSuggestionClick(s.title)}
                       >
-                        <span className="suggestion-icon" aria-hidden="true">{s.icon}</span>
+                        <span className="suggestion-icon">{s.icon}</span>
                         <div className="suggestion-info">
                           <span className="suggestion-title">{s.title}</span>
                           <span className="suggestion-tagline">{s.tagline}</span>
@@ -209,22 +149,21 @@ function HeroSection() {
 
               <button type="submit" className="hero-search-btn">
                 <span>Search</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </button>
             </form>
 
             {/* Popular tags */}
             <div className="hero-popular-searches">
               <span className="popular-label">Trending:</span>
-              {POPULAR_SEARCHES.map(({ label, query: searchTerm, icon }) => (
+              {POPULAR_SEARCHES.map((term) => (
                 <button
-                  key={label}
+                  key={term}
                   type="button"
                   className="popular-tag"
-                  onClick={() => handleQuickSearch(searchTerm)}
+                  onClick={() => handleQuickSearch(term)}
                 >
-                  <span className="popular-tag-icon" aria-hidden="true">{icon}</span>
-                  <span>{label}</span>
+                  {term}
                 </button>
               ))}
             </div>
@@ -258,7 +197,7 @@ function HeroSection() {
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat">
-              <strong>{averageRating}★</strong>
+              <strong>4.9★</strong>
               <span>Average Rating</span>
             </div>
           </div>

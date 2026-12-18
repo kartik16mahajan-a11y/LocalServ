@@ -5,7 +5,7 @@ import { InputField, SelectField, TextareaField } from './FormFields';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useToast } from '../context/ToastContext';
-import { CITIES, TIME_SLOTS } from '../data/servicesData';
+import { TIME_SLOTS } from '../data/servicesData';
 import { todayISO, formatPrice } from '../utils/format';
 
 const SAFETY_FEE = 29;
@@ -13,18 +13,19 @@ const SAFETY_FEE = 29;
 // Booking form popup. `service` can be a normal service or a combo.
 function BookingModal({ service, onClose }) {
   const { currentUser } = useAuth();
-  const { addBooking } = useData();
+  const { cities, addBooking } = useData();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
     date: '',
     timeSlot: '',
-    city: CITIES[0].name,
+    city: cities[0]?.name || 'Mumbai',
     address: currentUser.address || '',
     notes: '',
   });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
   const price = service.startingPrice;
   const total = price + SAFETY_FEE;
@@ -43,37 +44,42 @@ function BookingModal({ service, onClose }) {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validate();
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    addBooking({
-      id: `BK-${Date.now().toString().slice(-6)}`,
-      createdAt: Date.now(),
-      userId: currentUser.id,
-      customerName: currentUser.name,
-      serviceId: service.serviceId || service.id,
-      serviceTitle: service.title,
-      icon: service.icon,
-      date: form.date,
-      timeSlot: form.timeSlot,
-      city: form.city,
-      address: form.address.trim(),
-      notes: form.notes.trim(),
-      status: 'Pending', // becomes Confirmed when a provider accepts
-      providerId: null,
-      providerName: '',
-      otp: String(Math.floor(1000 + Math.random() * 9000)),
-      basePrice: price,
-      safetyFee: SAFETY_FEE,
-      totalAmount: total,
-    });
+    setSubmitting(true);
+    try {
+      await addBooking({
+        id: `BK-${Date.now().toString().slice(-6)}`,
+        createdAt: Date.now(),
+        userId: currentUser.id,
+        customerName: currentUser.name,
+        serviceId: service.serviceId || service.id,
+        serviceTitle: service.title,
+        icon: service.icon,
+        date: form.date,
+        timeSlot: form.timeSlot,
+        city: form.city,
+        address: form.address.trim(),
+        notes: form.notes.trim(),
+        status: 'Pending', // becomes Confirmed when a provider accepts
+        providerId: null,
+        providerName: '',
+        otp: String(Math.floor(1000 + Math.random() * 9000)),
+        basePrice: price,
+        safetyFee: SAFETY_FEE,
+        totalAmount: total,
+      });
 
-    onClose();
-    showToast('Booking placed! A provider will confirm it shortly.');
-    navigate('/bookings');
+      onClose();
+      showToast('Booking placed! A provider will confirm it shortly.');
+      navigate('/bookings');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -85,7 +91,7 @@ function BookingModal({ service, onClose }) {
             options={TIME_SLOTS.map((t) => ({ value: t, label: t }))} placeholder="Select a slot" />
         </div>
         <SelectField label="City" name="city" value={form.city} onChange={handleChange}
-          options={CITIES.map((c) => ({ value: c.name, label: c.name }))} />
+          options={cities.map((c) => ({ value: c.name, label: c.name }))} />
         <TextareaField label="Service Address" name="address" value={form.address} onChange={handleChange} error={errors.address} placeholder="House no, street, area" />
         <TextareaField label="Notes for the provider (optional)" name="notes" value={form.notes} onChange={handleChange} placeholder="Describe the work needed" />
 
@@ -96,8 +102,10 @@ function BookingModal({ service, onClose }) {
         </div>
 
         <div className="modal-actions">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn btn-primary">Confirm Booking</button>
+          <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
+            {submitting ? 'Confirming...' : 'Confirm Booking'}
+          </button>
         </div>
       </form>
     </Modal>

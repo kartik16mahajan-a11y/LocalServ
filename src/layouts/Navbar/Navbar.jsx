@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
+import { useTheme } from '../../context/ThemeContext';
 import { getInitials } from '../../utils/format';
 import './Navbar.css';
 
@@ -30,44 +30,21 @@ const PROVIDER_LINKS = [
 ];
 
 function Navbar() {
-  const { theme, toggleTheme } = useTheme();
-  const nextThemeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
   const { currentUser, openAuth, logout } = useAuth();
   const { bookings } = useData();
   const { showToast } = useToast();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const headerRef = useRef(null);
 
   // Add a subtle shadow once the page has scrolled.
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  // Close mobile drawer on Escape key or outside click
-  useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
-    };
-    const handleClickOutside = (e) => {
-      if (headerRef.current && !headerRef.current.contains(e.target)) {
-        setMobileMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [mobileMenuOpen]);
 
   // Choose links according to who is logged in
   let navLinks = GUEST_LINKS;
@@ -75,16 +52,19 @@ function Navbar() {
   if (currentUser?.role === 'provider') navLinks = PROVIDER_LINKS;
 
   // Badge on "My Bookings" = this user's active bookings
-  const activeCount = useMemo(() => {
-    if (!currentUser) return 0;
-    return bookings.filter(
-      (b) => b.userId === currentUser.id && (b.status === 'Pending' || b.status === 'Confirmed')
-    ).length;
-  }, [bookings, currentUser]);
+  const activeCount = currentUser
+    ? bookings.filter((b) => b.userId === currentUser.id && (b.status === 'Pending' || b.status === 'Confirmed')).length
+    : 0;
 
   const accountPath = currentUser?.role === 'provider' ? '/provider' : '/profile';
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  // Clicking the company logo scrolls smoothly to top even when already on "/"
+  const handleBrandClick = () => {
+    closeMobileMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleLogin = () => {
     closeMobileMenu();
@@ -98,16 +78,16 @@ function Navbar() {
     showToast('You have been logged out.', 'info');
   };
 
-  const renderLinks = (baseClass) =>
+  const nextThemeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+
+  const renderLinks = (className) =>
     navLinks.map((link) => (
       <li key={link.label}>
         <NavLink
           to={link.path}
           end={link.path === '/'}
           onClick={closeMobileMenu}
-          className={({ isActive }) =>
-            [baseClass, isActive ? 'active' : ''].filter(Boolean).join(' ')
-          }
+          className={({ isActive }) => `${className} ${isActive ? 'active' : ''}`}
         >
           {link.label}
           {link.hasBadge && activeCount > 0 && <span className="nav-badge-count">{activeCount}</span>}
@@ -116,9 +96,9 @@ function Navbar() {
     ));
 
   return (
-    <header ref={headerRef} className={`navbar-header ${scrolled ? 'navbar-scrolled' : ''}`}>
+    <header className={`navbar-header ${scrolled ? 'navbar-scrolled' : ''}`}>
       <div className="navbar-container">
-        <Link to="/" className="navbar-brand" onClick={() => { closeMobileMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+        <Link to="/" className="navbar-brand" onClick={handleBrandClick}>
           <span className="brand-logo-icon">LS</span>
           <span className="brand-name">Local<span className="brand-accent">Serv</span></span>
         </Link>
@@ -149,6 +129,7 @@ function Navbar() {
               </svg>
             )}
           </button>
+
           {currentUser ? (
             <>
               <Link to={accountPath} className="user-badge-pill">
@@ -165,9 +146,8 @@ function Navbar() {
             type="button"
             className="mobile-toggle-btn"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-label="Toggle menu"
             aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-drawer"
           >
             <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
             <span className={`bar ${mobileMenuOpen ? 'open' : ''}`}></span>
@@ -177,7 +157,7 @@ function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div id="mobile-nav-drawer" className="mobile-nav-drawer">
+        <div className="mobile-nav-drawer">
           <ul className="mobile-links-list">{renderLinks('')}</ul>
           <div className="mobile-drawer-actions">
             {currentUser ? (

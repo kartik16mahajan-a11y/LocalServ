@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LocalServ - Plans & Pricing Stylesheet (Redesigned)
+   LocalServ - Plans & Pricing Stylesheet (Theme-aware & Mobile Safe)
    ========================================================================== */
 
 .plans-page-root {
@@ -36,7 +36,7 @@
 }
 
 .plans-page-header .section-subtitle {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 /* ── Billing Toggle ─────────────────────────────────────────────────── */
@@ -51,6 +51,9 @@
 .billing-toggle {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -62,12 +65,12 @@
 .billing-toggle .toggle-btn {
   border: none;
   background: transparent;
-  padding: 0.55rem 1.5rem;
+  padding: 0.55rem 1.3rem;
   border-radius: var(--radius-full);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.68);
   transition: all 0.25s ease;
   display: flex;
   align-items: center;
@@ -92,14 +95,14 @@
 /* ── Plans Grid ─────────────────────────────────────────────────────── */
 .plans-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 2rem;
   margin-top: 3rem;
   align-items: stretch;
 }
 
 .plan-card {
-  background: #ffffff;
+  background: var(--bg-surface);
   border-radius: var(--radius-xl);
   border: 1.5px solid var(--border-color);
   padding: 2.4rem;
@@ -113,14 +116,12 @@
 .plan-card:hover {
   transform: translateY(-6px);
   border-color: var(--primary-light);
-  box-shadow: 0 24px 50px rgba(99, 102, 241, 0.14);
+  box-shadow: 0 24px 50px rgba(99, 102, 241, 0.18);
 }
 
 .plan-card.popular-card {
-  border: 2px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box,
-              var(--brand-gradient) border-box;
-  box-shadow: 0 20px 50px rgba(99, 102, 241, 0.2);
+  border: 2px solid var(--primary);
+  box-shadow: 0 20px 50px rgba(99, 102, 241, 0.22);
 }
 
 .badge-popular {
@@ -202,7 +203,7 @@
   align-items: flex-start;
   gap: 0.7rem;
   font-size: 0.92rem;
-  color: #334155;
+  color: var(--text-body);
   line-height: 1.45;
 }
 
@@ -235,7 +236,7 @@
 /* ── Combos Section ─────────────────────────────────────────────────── */
 .combos-wrapper {
   margin-top: 5rem;
-  background: #ffffff;
+  background: var(--bg-surface);
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-color);
   padding: 3rem 2.5rem;
@@ -258,7 +259,7 @@
 
 .combos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1.5rem;
   margin-top: 2rem;
 }
@@ -275,9 +276,9 @@
 
 .combo-card:hover {
   transform: translateY(-4px);
-  background: #ffffff;
-  border-color: rgba(99, 102, 241, 0.25);
-  box-shadow: 0 16px 36px rgba(99, 102, 241, 0.12);
+  background: var(--card-hover-bg);
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 16px 36px rgba(99, 102, 241, 0.14);
 }
 
 .combo-top {
@@ -291,7 +292,8 @@
   font-size: 1.9rem;
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, #f0f1ff 0%, #e8eaff 100%);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -344,7 +346,7 @@
 .bundle-price {
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--price-accent);
 }
 
 .combo-book-btn {
@@ -367,33 +369,12 @@
 
 /* ── Responsive ─────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  .combos-wrapper { padding: 2rem 1.5rem; }
+  .combos-wrapper { padding: 2rem 1.25rem; }
   .plans-page-header { padding: 3.5rem 0 2.5rem; }
 }
 
 @media (max-width: 480px) {
-  .plan-card { padding: 1.75rem; }
+  .plan-card { padding: 1.75rem 1.4rem; }
   .plan-price-wrap .amount { font-size: 2.4rem; }
-  .billing-toggle .toggle-btn { padding: 0.5rem 1.1rem; font-size: 0.85rem; }
+  .billing-toggle .toggle-btn { padding: 0.48rem 0.9rem; font-size: 0.8rem; }
 }
-
-
-
-/* ---------- API states: loading / error / empty ---------- */
-.api-state {
-  text-align: center;
-  padding: 4rem 1rem;
-  color: var(--text-muted, #64748b);
-}
-.api-state-error p { color: #c0392b; margin-bottom: 1rem; }
-.api-spinner {
-  width: 40px;
-  height: 40px;
-  margin: 0 auto 1rem;
-  border: 4px solid #e5e7eb;
-  border-top-color: var(--primary, #6366f1);
-  border-radius: 50%;
-  animation: api-spin 0.8s linear infinite;
-}
-@keyframes api-spin { to { transform: rotate(360deg); } }
-.combo-saved { font-size: 0.85rem; color: #15803d; font-weight: 600; margin: 0.25rem 0 0.75rem; }

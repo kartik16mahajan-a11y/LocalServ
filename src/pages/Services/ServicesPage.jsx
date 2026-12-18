@@ -1,39 +1,65 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { setSearchTerm, setActiveGroup, setSortBy, resetFilters } from '../../store/servicesFilterSlice';
-import { SERVICES_DATA, CATEGORY_FILTERS } from '../../data/servicesData';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
+import useDebounce from '../../hooks/useDebounce';
 import { formatPrice } from '../../utils/format';
+import { filterServicesByQuery } from '../../utils/search';
 import './ServicesPage.css';
 
 function ServicesPage() {
-  const { currentUser, openAuth, updateUser } = useAuth();
-  const { startBooking } = useData();
+  const { currentUser, favouriteIds, toggleFavourite, openAuth } = useAuth();
+  const { services, categoryFilters, loading, error, refreshData, startBooking } = useData();
   const { showToast } = useToast();
 
   // The hero search box sends text in the URL: /services?search=plumber
   const [searchParams] = useSearchParams();
 
+  // Redux Toolkit: search, category and sort live in the store (state.servicesFilter).
   const dispatch = useDispatch();
   const { searchTerm, activeGroup, sortBy } = useSelector((state) => state.servicesFilter);
+
   const urlSearch = searchParams.get('search') || '';
 
-  useEffect(() => {
-    dispatch(resetFilters());
-    if (urlSearch) dispatch(setSearchTerm(urlSearch));
-    return () => dispatch(resetFilters());
-  }, [dispatch, urlSearch]);
+  // Local input value updates immediately for responsive typing;
+  // debounced value updates Redux after 280ms to avoid filtering on every keystroke.
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+  const [searchInput, setSearchInput] = useState(urlSearch);
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }
+  const debouncedSearch = useDebounce(searchInput, 280);
+
+  // Local state: only whether the sort dropdown is open.
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const [brokenImages, setBrokenImages] = useState({});
   const sortMenuRef = useRef(null);
+
   const sortOptions = [
     { value: 'popular', label: 'Most Popular', detail: 'Featured services first' },
     { value: 'price-asc', label: 'Price: Low to High', detail: 'Budget-friendly first' },
     { value: 'price-desc', label: 'Price: High to Low', detail: 'Premium services first' },
     { value: 'rating', label: 'Highest Rated', detail: 'Top customer ratings first' },
   ];
+
+  // Reset filters on mount/unmount and sync URL ?search=...
+  useLayoutEffect(() => {
+    dispatch(resetFilters());
+    if (urlSearch) dispatch(setSearchTerm(urlSearch));
+    return () => {
+      dispatch(resetFilters());
+    };
+  }, [dispatch, urlSearch]);
+
+  // Sync debounced input into Redux store
+  useEffect(() => {
+    dispatch(setSearchTerm(debouncedSearch));
+  }, [debouncedSearch, dispatch]);
+
   useEffect(() => {
     const closeOnOutsideClick = (event) => {
       if (sortMenuRef.current && !sortMenuRef.current.contains(event.target)) setSortMenuOpen(false);
@@ -49,20 +75,13 @@ function ServicesPage() {
     };
   }, []);
 
-  // Search + filter + sort. useMemo recalculates only when one of the
-  // three values changes.
+  // Search + filter + sort. useMemo recalculates only when dependencies change.
   const displayedServices = useMemo(() => {
-    const query = searchTerm.toLowerCase().trim();
+    const groupFiltered = activeGroup === 'all'
+      ? services
+      : services.filter((srv) => srv.filterGroup === activeGroup);
 
-    const list = SERVICES_DATA.filter((srv) => {
-      const matchGroup = activeGroup === 'all' || srv.filterGroup === activeGroup;
-      const matchSearch =
-        query === '' ||
-        srv.title.toLowerCase().includes(query) ||
-        srv.tagline.toLowerCase().includes(query) ||
-        srv.description.toLowerCase().includes(query);
-      return matchGroup && matchSearch;
-    });
+    const list = [...filterServicesByQuery(groupFiltered, searchTerm)];
 
     if (sortBy === 'price-asc') list.sort((a, b) => a.startingPrice - b.startingPrice);
     else if (sortBy === 'price-desc') list.sort((a, b) => b.startingPrice - a.startingPrice);
@@ -70,10 +89,9 @@ function ServicesPage() {
     else list.sort((a, b) => Number(b.popular) - Number(a.popular));
 
     return list;
-  }, [activeGroup, searchTerm, sortBy]);
+  }, [services, activeGroup, searchTerm, sortBy]);
 
-  // Heart button: save / remove a service from the user's favourites
-  const toggleFavourite = (serviceId) => {
+  const handleHeartClick = (serviceId) => {
     if (!currentUser) {
       showToast('Login to save services.', 'info');
       openAuth('login', 'user');
@@ -81,20 +99,30 @@ function ServicesPage() {
     }
     if (currentUser.role !== 'user') return;
 
-    const saved = currentUser.favourites || [];
-    const isSaved = saved.includes(serviceId);
-    updateUser({ favourites: isSaved ? saved.filter((id) => id !== serviceId) : [...saved, serviceId] });
-    showToast(isSaved ? 'Removed from saved services.' : 'Saved to your account.', 'info');
+    const wasSaved = favouriteIds.includes(serviceId);
+    toggleFavourite(serviceId);
+    showToast(wasSaved ? 'Removed from saved services.' : 'Saved to your account.', 'info');
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput('');
+    dispatch(setSearchTerm(''));
+  };
+
+  const handleResetAll = () => {
+    setSearchInput('');
+    dispatch(resetFilters());
   };
 
   const showHearts = !currentUser || currentUser.role === 'user';
+  const isDebouncing = searchInput.trim() !== searchTerm.trim();
 
   return (
     <div className="services-page-root">
       <div className="services-page-header">
         <div className="container">
           <span className="section-badge">Service Directory</span>
-          <h1 className="section-title">All {SERVICES_DATA.length} Professional Services</h1>
+          <h1 className="section-title">All {services.length} Professional Services</h1>
           <p className="section-subtitle">
             Hire background-checked electricians, plumbers, chefs, tutors and technicians with upfront pricing.
           </p>
@@ -105,15 +133,19 @@ function ServicesPage() {
         <div className="services-controls-card">
           <div className="search-and-sort-row">
             <div className="services-search-input-wrap">
-              <span>🔍</span>
+              <span aria-hidden="true">🔍</span>
               <input
                 type="text"
                 placeholder="Search services (e.g. electrician, cleaning, chef, tailor)..."
-                value={searchTerm}
-                onChange={(e) => dispatch(setSearchTerm(e.target.value))}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                aria-label="Search services"
               />
-              {searchTerm && (
-                <button type="button" className="clear-search-btn" onClick={() => dispatch(setSearchTerm(''))} aria-label="Clear search">✕</button>
+              {isDebouncing && (
+                <span className="search-debounce-hint" aria-live="polite">Searching...</span>
+              )}
+              {searchInput && (
+                <button type="button" className="clear-search-btn" onClick={handleClearSearch} aria-label="Clear search">✕</button>
               )}
             </div>
 
@@ -158,7 +190,7 @@ function ServicesPage() {
           </div>
 
           <div className="service-filter-chips">
-            {CATEGORY_FILTERS.map((f) => (
+            {categoryFilters.map((f) => (
               <button
                 key={f.id}
                 type="button"
@@ -171,26 +203,64 @@ function ServicesPage() {
           </div>
         </div>
 
+        {error && (
+          <div className="api-error-banner" role="alert">
+            <span>{error}</span>
+            <button type="button" className="btn btn-secondary" onClick={refreshData}>Retry</button>
+          </div>
+        )}
+
         <div className="results-count">
-          Showing <strong>{displayedServices.length}</strong> of {SERVICES_DATA.length} verified services
+          Showing <strong>{displayedServices.length}</strong> of {services.length} verified services
         </div>
 
-        {displayedServices.length > 0 ? (
+        {loading ? (
+          <div className="services-grid-all" aria-label="Loading services">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="full-service-card service-card-skeleton" aria-hidden="true">
+                <div className="skeleton-media" />
+                <div className="service-card-body">
+                  <div className="skeleton-line skeleton-sm" />
+                  <div className="skeleton-line skeleton-title" />
+                  <div className="skeleton-line skeleton-sub" />
+                  <div className="skeleton-line skeleton-btn" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : displayedServices.length > 0 ? (
           <div className="services-grid-all">
             {displayedServices.map((srv) => {
-              const isSaved = currentUser?.favourites?.includes(srv.id);
+              const isSaved = favouriteIds.includes(srv.id);
+              const showFallbackIcon = !srv.image || brokenImages[srv.id];
               return (
-                <div key={srv.id} className="full-service-card">
-                  <div className="service-card-top-row">
-                    <div className="service-avatar-box">{srv.icon}</div>
-                    <div className="card-top-right">
+                <article key={srv.id} className="full-service-card">
+                  <div className="service-card-media">
+                    {showFallbackIcon ? (
+                      <div className="service-media-fallback" aria-hidden="true">
+                        <span>{srv.icon}</span>
+                      </div>
+                    ) : (
+                      <img
+                        src={srv.image}
+                        alt={srv.title}
+                        className="service-card-img"
+                        loading="lazy"
+                        onError={() => setBrokenImages((prev) => ({ ...prev, [srv.id]: true }))}
+                      />
+                    )}
+                    <span className="service-media-badge">
+                      {srv.categoryLabel || 'Verified'}
+                    </span>
+                    <div className="service-media-top-right">
                       <span className="eta-badge">{srv.eta}</span>
                       {showHearts && (
                         <button
                           type="button"
                           className={`heart-btn ${isSaved ? 'saved' : ''}`}
-                          onClick={() => toggleFavourite(srv.id)}
-                          aria-label={isSaved ? 'Remove from saved' : 'Save service'}
+                          onClick={() => handleHeartClick(srv.id)}
+                          aria-label={isSaved ? `Remove ${srv.title} from saved services` : `Save ${srv.title}`}
+                          aria-pressed={isSaved}
                         >
                           {isSaved ? '♥' : '♡'}
                         </button>
@@ -198,33 +268,35 @@ function ServicesPage() {
                     </div>
                   </div>
 
-                  <h3 className="full-service-title">{srv.title}</h3>
-                  <p className="full-service-tagline">{srv.tagline}</p>
-                  <p className="full-service-desc">{srv.description}</p>
-
-                  <div className="service-badges-row">
-                    {srv.badges.map((b) => (
-                      <span key={b} className="badge-tag-sm">✓ {b}</span>
-                    ))}
-                  </div>
-
-                  <div className="service-rating-line">
-                    <span className="rating-badge">{srv.rating}/5</span>
-                    <span>{srv.reviewsCount.toLocaleString('en-IN')} bookings rated</span>
-                  </div>
-
-                  <div className="full-card-footer">
-                    <div className="service-price-block">
-                      <span className="price-caption">Starting At</span>
-                      <span className="price-amount">
-                        {formatPrice(srv.startingPrice)} <span className="price-unit-tag">/{srv.priceUnit}</span>
-                      </span>
+                  <div className="service-card-body">
+                    <div className="service-rating-line">
+                      <span className="rating-star" aria-hidden="true">★</span>
+                      <span className="rating-score">{srv.rating}</span>
+                      <span className="rating-reviews-count">({srv.reviewsCount.toLocaleString('en-IN')} reviews)</span>
                     </div>
-                    <button type="button" className="book-now-btn" onClick={() => startBooking(srv)}>
-                      Book Now
-                    </button>
+
+                    <h3 className="full-service-title">{srv.title}</h3>
+                    <p className="full-service-tagline">{srv.tagline}</p>
+
+                    <div className="service-badges-row">
+                      {srv.badges.map((b) => (
+                        <span key={b} className="badge-tag-sm">✓ {b}</span>
+                      ))}
+                    </div>
+
+                    <div className="full-card-footer">
+                      <div className="service-price-block">
+                        <span className="price-caption">Starting At</span>
+                        <span className="price-amount">
+                          {formatPrice(srv.startingPrice)} <span className="price-unit-tag">/{srv.priceUnit}</span>
+                        </span>
+                      </div>
+                      <button type="button" className="book-now-btn" onClick={() => startBooking(srv)}>
+                        Book Now
+                      </button>
+                    </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -233,7 +305,7 @@ function ServicesPage() {
             <span className="no-results-icon">🔍</span>
             <h3>No services found</h3>
             <p>Try clearing your search term or selecting another category.</p>
-            <button type="button" className="btn btn-primary" onClick={() => dispatch(resetFilters())}>Reset Filters</button>
+            <button type="button" className="btn btn-primary" onClick={handleResetAll}>Reset Filters</button>
           </div>
         )}
       </div>

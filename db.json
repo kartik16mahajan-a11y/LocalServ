@@ -1,0 +1,1058 @@
+{
+  "users": [
+    {
+      "id": "u-kartik",
+      "role": "user",
+      "name": "Kartik Mahajan",
+      "email": "user@localserv.in",
+      "password": "user123",
+      "phone": "9876543210",
+      "address": "Sector 56, Gurgaon, Haryana",
+      "plan": "basic",
+      "favourites": [
+        "electrician",
+        "house-cleaning",
+        "ac-repair"
+      ]
+    },
+    {
+      "id": "u-priya",
+      "role": "user",
+      "name": "Priya Sharma",
+      "email": "priya@localserv.in",
+      "password": "user123",
+      "phone": "9811223344",
+      "address": "Bandra West, Mumbai, Maharashtra",
+      "plan": "plus",
+      "favourites": [
+        "plumber",
+        "home-chef",
+        "pest-control"
+      ]
+    },
+    {
+      "id": "p-vikram",
+      "role": "provider",
+      "name": "Vikram Singh",
+      "email": "vikram@localserv.in",
+      "password": "pro123",
+      "phone": "9876501234",
+      "serviceId": "electrician",
+      "experience": 11,
+      "rate": 249,
+      "area": "Sector 56, Gurgaon",
+      "bio": "Experienced electrician dedicated to quality work and customer satisfaction. Specialises in fault diagnosis, repairs and installations.",
+      "skills": [
+        "Fault diagnosis",
+        "Inverter setup",
+        "MCB repair",
+        "Wiring",
+        "Fan installation",
+        "repair"
+      ],
+      "available": true
+    },
+    {
+      "id": "p-neha",
+      "role": "provider",
+      "name": "Neha Kulkarni",
+      "email": "neha@localserv.in",
+      "password": "pro123",
+      "phone": "9822334455",
+      "serviceId": "plumber",
+      "experience": 7,
+      "rate": 299,
+      "area": "Kothrud, Pune",
+      "bio": "Licensed plumbing specialist handling concealed pipe leaks, pressure pump installation, and modern bathroom fittings.",
+      "skills": [
+        "Leak detection",
+        "Tap installation",
+        "Drain unclogging",
+        "Water heater setup"
+      ],
+      "available": true
+    }
+  ],
+  "services": [
+    {
+      "id": "electrician",
+      "title": "Electrician",
+      "icon": "⚡",
+      "image": "/images/services/electrician.jpg",
+      "categoryLabel": "Home Repair",
+      "filterGroup": "repairs",
+      "tagline": "Wiring, switches, fuse repair & electrical installations",
+      "startingPrice": 249,
+      "priceUnit": "visit",
+      "rating": 4.9,
+      "reviewsCount": 1420,
+      "eta": "30 mins",
+      "popular": true,
+      "badges": [
+        "Certified",
+        "Tools Included"
+      ],
+      "description": "Expert licensed electricians for quick fuse fixes, appliance installations, rewiring, and surge protection."
+    },
+    {
+      "id": "plumber",
+      "title": "Plumber",
+      "icon": "🚰",
+      "image": "/images/services/plumber.jpg",
+      "categoryLabel": "Home Repair",
+      "filterGroup": "repairs",
+      "tagline": "Leak detection, pipe repairs, tap fixes & bath fitting",
+      "startingPrice": 299,
+      "priceUnit": "service",
+      "rating": 4.8,
+      "reviewsCount": 1180,
+      "eta": "35 mins",
+      "popular": true,
+      "badges": [
+        "Equipped",
+        "Warranty Cover"
+      ],
+      "description": "Skilled plumbers for emergency leakage resolution, drain cleaning, tap installations, and bathroom fittings."
+    },
+    {
+      "id": "carpenter",
+      "title": "Carpenter",
+      "icon": "🛠",
+      "image": "/images/services/carpenter.jpg",
+      "categoryLabel": "Home Repair",
+      "filterGroup": "repairs",
+      "tagline": "Furniture repair, custom woodwork, locks & fittings",
+      "startingPrice": 349,
+      "priceUnit": "job",
+      "rating": 4.7,
+      "reviewsCount": 890,
+      "eta": "45 mins",
+      "popular": false,
+      "badges": [
+        "Craftsman",
+        "Precision Work"
+      ],
+      "description": "Experienced woodworkers and carpenters for bespoke furniture repair, hinges, wardrobe fixes, and doors."
+    },
+    {
+      "id": "painter",
+      "title": "Painter",
+      "icon": "🎨",
+      "image": "/images/services/painter.jpg",
+      "categoryLabel": "Home Repair",
+      "filterGroup": "repairs",
+      "tagline": "Full home painting, accent walls, waterproofing & touch-ups",
+      "startingPrice": 799,
+      "priceUnit": "room",
+      "rating": 4.9,
+      "reviewsCount": 650,
+      "eta": "Same Day",
+      "popular": false,
+      "badges": [
+        "Premium Finish",
+        "Clean Cleanup"
+      ],
+      "description": "Professional wall and exterior painting specialists with dust-free sanding and branded paints."
+    },
+    {
+      "id": "house-cleaning",
+      "title": "House Cleaning",
+      "icon": "🧹",
+      "image": "/images/services/house-cleaning.jpg",
+      "categoryLabel": "Cleaning",
+      "filterGroup": "cleaning",
+      "tagline": "Deep home cleaning, bathroom scrubbing & kitchen sanitization",
+      "startingPrice": 599,
+      "priceUnit": "session",
+      "rating": 4.9,
+      "reviewsCount": 2340,
+      "eta": "40 mins",
+      "popular": true,
+      "badges": [
+        "Hospital Grade Chem",
+        "Top Rated"
+      ],
+      "description": "Thorough deep cleaning and disinfection for apartments, villas, kitchens, and restrooms by trained staff."
+    },
+    {
+      "id": "home-chef",
+      "title": "Home Chef",
+      "icon": "👨‍🍳",
+      "image": "/images/services/home-chef.jpg",
+      "categoryLabel": "Food & Chef",
+      "filterGroup": "food",
+      "tagline": "Gourmet home-cooked meals, party catering & diet plans",
+      "startingPrice": 499,
+      "priceUnit": "meal prep",
+      "rating": 4.9,
+      "reviewsCount": 780,
+      "eta": "Scheduled",
+      "popular": true,
+      "badges": [
+        "Hygiene Certified",
+        "Custom Menu"
+      ],
+      "description": "Verified private chefs and culinary experts preparing fresh, delicious meals customized to your dietary needs."
+    },
+    {
+      "id": "tiffin-service",
+      "title": "Tiffin Service",
+      "icon": "🍱",
+      "image": "/images/services/tiffin-service.jpg",
+      "categoryLabel": "Food & Chef",
+      "filterGroup": "food",
+      "tagline": "Fresh daily homemade lunch & dinner boxes delivered hot",
+      "startingPrice": 120,
+      "priceUnit": "meal",
+      "rating": 4.8,
+      "reviewsCount": 1950,
+      "eta": "Daily Schedule",
+      "popular": false,
+      "badges": [
+        "Pure & Hygienic",
+        "Flexible Plans"
+      ],
+      "description": "Nutritious, authentic home-style meal subscription delivered punctually to your doorstep or workplace."
+    },
+    {
+      "id": "laundry",
+      "title": "Laundry & Dry Clean",
+      "icon": "🧺",
+      "image": "/images/services/laundry.jpg",
+      "categoryLabel": "Cleaning",
+      "filterGroup": "cleaning",
+      "tagline": "Wash & fold, steam pressing & premium dry cleaning",
+      "startingPrice": 199,
+      "priceUnit": "load",
+      "rating": 4.7,
+      "reviewsCount": 920,
+      "eta": "Pickup in 1h",
+      "popular": false,
+      "badges": [
+        "Fabric Care",
+        "Doorstep Pickup"
+      ],
+      "description": "Express fabric care, garment sanitization, delicates wash, and crisp steam ironing with swift doorstep delivery."
+    },
+    {
+      "id": "gardener",
+      "title": "Gardener",
+      "icon": "🌿",
+      "image": "/images/services/gardener.jpg",
+      "categoryLabel": "Cleaning",
+      "filterGroup": "cleaning",
+      "tagline": "Lawn mowing, plant care, trimming & balcony garden setup",
+      "startingPrice": 399,
+      "priceUnit": "visit",
+      "rating": 4.8,
+      "reviewsCount": 510,
+      "eta": "Same Day",
+      "popular": false,
+      "badges": [
+        "Green Thumb",
+        "Organic Care"
+      ],
+      "description": "Passionate horticulturists and garden specialists for weeding, pruning, potting, and landscape maintenance."
+    },
+    {
+      "id": "tutor",
+      "title": "Academic Tutor",
+      "icon": "📚",
+      "image": "/images/services/tutor.jpg",
+      "categoryLabel": "Personal Care",
+      "filterGroup": "personal",
+      "tagline": "1-on-1 home & online tuition for school, college & exams",
+      "startingPrice": 450,
+      "priceUnit": "hour",
+      "rating": 4.9,
+      "reviewsCount": 1120,
+      "eta": "On Schedule",
+      "popular": true,
+      "badges": [
+        "Verified Degree",
+        "Free Demo"
+      ],
+      "description": "Qualified subject tutors for STEM, languages, board exam preparation, coding, and academic excellence."
+    },
+    {
+      "id": "computer-repair",
+      "title": "Computer Repair",
+      "icon": "💻",
+      "image": "/images/services/computer-repair.jpg",
+      "categoryLabel": "Tech & IT",
+      "filterGroup": "tech",
+      "tagline": "Laptop diagnostics, screen replacement, OS install & speedup",
+      "startingPrice": 349,
+      "priceUnit": "diagnostic",
+      "rating": 4.8,
+      "reviewsCount": 1340,
+      "eta": "45 mins",
+      "popular": true,
+      "badges": [
+        "OEM Parts",
+        "Data Safe"
+      ],
+      "description": "Certified IT technicians for hardware fixes, slow PC tuning, malware removal, and motherboard servicing."
+    },
+    {
+      "id": "mobile-repair",
+      "title": "Mobile Repair",
+      "icon": "📱",
+      "image": "/images/services/mobile-repair.jpg",
+      "categoryLabel": "Tech & IT",
+      "filterGroup": "tech",
+      "tagline": "Doorstep screen replacement, battery swap & camera fixes",
+      "startingPrice": 299,
+      "priceUnit": "service",
+      "rating": 4.8,
+      "reviewsCount": 1670,
+      "eta": "30 mins",
+      "popular": true,
+      "badges": [
+        "Doorstep Fix",
+        "6-Mo Warranty"
+      ],
+      "description": "On-site smartphone repair for all major brands (Apple, Samsung, OnePlus, Xiaomi) with genuine parts."
+    },
+    {
+      "id": "driver",
+      "title": "Private Driver",
+      "icon": "🚗",
+      "image": "/images/services/driver.jpg",
+      "categoryLabel": "Transport",
+      "filterGroup": "transport",
+      "tagline": "Verified chauffeur for city commute, outstation & events",
+      "startingPrice": 399,
+      "priceUnit": "4 hours",
+      "rating": 4.9,
+      "reviewsCount": 980,
+      "eta": "30 mins",
+      "popular": false,
+      "badges": [
+        "License Checked",
+        "Punctual"
+      ],
+      "description": "Professional, uniformed drivers with clean records for manual & automatic vehicles on hourly or daily basis."
+    },
+    {
+      "id": "movers-packers",
+      "title": "Movers & Packers",
+      "icon": "🚚",
+      "image": "/images/services/movers-packers.jpg",
+      "categoryLabel": "Transport",
+      "filterGroup": "transport",
+      "tagline": "Safe house shifting, bubble wrapping & intercity moving",
+      "startingPrice": 1999,
+      "priceUnit": "move",
+      "rating": 4.8,
+      "reviewsCount": 840,
+      "eta": "Book Ahead",
+      "popular": true,
+      "badges": [
+        "Transit Insured",
+        "Heavy Lift Crew"
+      ],
+      "description": "End-to-end relocation experts with high-grade multi-layer packaging, loading vehicles, and careful unboxing."
+    },
+    {
+      "id": "babysitter",
+      "title": "Babysitter & Nanny",
+      "icon": "👶",
+      "image": "/images/services/babysitter.jpg",
+      "categoryLabel": "Personal Care",
+      "filterGroup": "personal",
+      "tagline": "Vetted child care, infant supervision & engaging activities",
+      "startingPrice": 250,
+      "priceUnit": "hour",
+      "rating": 4.9,
+      "reviewsCount": 620,
+      "eta": "Scheduled",
+      "popular": false,
+      "badges": [
+        "Background Checked",
+        "CPR Trained"
+      ],
+      "description": "Trustworthy, compassionate babysitters and certified child-care aides for dependable family peace of mind."
+    },
+    {
+      "id": "pet-care",
+      "title": "Pet Care & Walking",
+      "icon": "🐶",
+      "image": "/images/services/pet-care.jpg",
+      "categoryLabel": "Personal Care",
+      "filterGroup": "personal",
+      "tagline": "Dog walking, pet grooming, sitting & vet assistance",
+      "startingPrice": 199,
+      "priceUnit": "walk",
+      "rating": 4.9,
+      "reviewsCount": 890,
+      "eta": "45 mins",
+      "popular": false,
+      "badges": [
+        "Animal Lovers",
+        "GPS Tracked Walk"
+      ],
+      "description": "Dedicated pet sitters and professional groomers providing loving attention, exercise, and care for furry companions."
+    },
+    {
+      "id": "makeup-artist",
+      "title": "Makeup Artist",
+      "icon": "💄",
+      "image": "/images/services/makeup-artist.jpg",
+      "categoryLabel": "Personal Care",
+      "filterGroup": "personal",
+      "tagline": "Bridal makeup, party styling, hair design & skin prep",
+      "startingPrice": 899,
+      "priceUnit": "makeover",
+      "rating": 4.9,
+      "reviewsCount": 730,
+      "eta": "On Booking",
+      "popular": true,
+      "badges": [
+        "Luxury Cosmetics",
+        "Portfolio Verified"
+      ],
+      "description": "Certified aesthetic artists using top global brands (MAC, Huda, Sephora) for stunning occasion styling."
+    },
+    {
+      "id": "photographer",
+      "title": "Photographer",
+      "icon": "📸",
+      "image": "/images/services/photographer.jpg",
+      "categoryLabel": "Personal Care",
+      "filterGroup": "personal",
+      "tagline": "Event photography, portraits, pre-wedding & product shoots",
+      "startingPrice": 1499,
+      "priceUnit": "session",
+      "rating": 4.8,
+      "reviewsCount": 460,
+      "eta": "Scheduled",
+      "popular": false,
+      "badges": [
+        "4K Equipment",
+        "Raw + Edited"
+      ],
+      "description": "Creative visual storytellers equipped with high-end cameras, lighting setups, and prompt color-graded deliverables."
+    },
+    {
+      "id": "tailor",
+      "title": "Doorstep Tailor",
+      "icon": "🧵",
+      "image": "/images/services/tailor.jpg",
+      "categoryLabel": "Personal Care",
+      "filterGroup": "personal",
+      "tagline": "Custom stitching, dress alterations & doorstep measurements",
+      "startingPrice": 249,
+      "priceUnit": "garment",
+      "rating": 4.7,
+      "reviewsCount": 580,
+      "eta": "Home Visit",
+      "popular": false,
+      "badges": [
+        "Perfect Fit Guarantee",
+        "Fast Return"
+      ],
+      "description": "Master tailors who take measurements at your convenience, craft custom fits, and deliver neatly finished apparel."
+    },
+    {
+      "id": "ac-repair",
+      "title": "AC Repair",
+      "icon": "🔧",
+      "image": "/images/services/ac-repair.jpg",
+      "categoryLabel": "Home Repair",
+      "filterGroup": "repairs",
+      "tagline": "Split & window AC servicing, jet cleaning, gas refill & cooling fix",
+      "startingPrice": 399,
+      "priceUnit": "appliance",
+      "rating": 4.9,
+      "reviewsCount": 2890,
+      "eta": "30 mins",
+      "popular": true,
+      "badges": [
+        "90-Day Guarantee",
+        "Original Spares"
+      ],
+      "description": "Master HVAC technicians for split and window AC jet cleaning, gas charging, PCB fixes, and cooling restoration."
+    },
+    {
+      "id": "pest-control",
+      "title": "Pest Control",
+      "icon": "🪲",
+      "image": "/images/services/pest-control.jpg",
+      "categoryLabel": "Cleaning",
+      "filterGroup": "cleaning",
+      "tagline": "Odorless cockroach, termite, ant & mosquito treatment",
+      "startingPrice": 699,
+      "priceUnit": "visit",
+      "rating": 4.8,
+      "reviewsCount": 1040,
+      "eta": "Same Day",
+      "popular": false,
+      "badges": [
+        "Child & Pet Safe",
+        "6-Mo Protection"
+      ],
+      "description": "Government-approved odorless gel and spray pest eradication for kitchens, bedrooms, and outdoor spaces."
+    },
+    {
+      "id": "sofa-carpet-clean",
+      "title": "Sofa & Carpet Care",
+      "icon": "🛋️",
+      "image": "/images/services/sofa-carpet-clean.jpg",
+      "categoryLabel": "Cleaning",
+      "filterGroup": "cleaning",
+      "tagline": "Foam shampooing, stain removal, vacuuming & sanitization",
+      "startingPrice": 499,
+      "priceUnit": "set",
+      "rating": 4.9,
+      "reviewsCount": 870,
+      "eta": "45 mins",
+      "popular": false,
+      "badges": [
+        "Quick Dry",
+        "Allergen Free"
+      ],
+      "description": "Deep extraction upholstery shampooing and dry-foam restoration for fabric sofas, mattresses, and rugs."
+    },
+    {
+      "id": "car-wash",
+      "title": "Doorstep Car Wash",
+      "icon": "🚘",
+      "image": "/images/services/car-wash.jpg",
+      "categoryLabel": "Transport",
+      "filterGroup": "transport",
+      "tagline": "Waterless foam wash, interior vacuuming & wax polish",
+      "startingPrice": 399,
+      "priceUnit": "wash",
+      "rating": 4.8,
+      "reviewsCount": 740,
+      "eta": "40 mins",
+      "popular": false,
+      "badges": [
+        "Eco Foam",
+        "Microfiber Care"
+      ],
+      "description": "Mobile car detailing team offering high-pressure rinse, dashboard dressing, and ceramic spray protection at your parking spot."
+    },
+    {
+      "id": "cctv-smart-lock",
+      "title": "CCTV & Smart Lock Setup",
+      "icon": "📹",
+      "image": "/images/services/cctv-smart-lock.jpg",
+      "categoryLabel": "Tech & IT",
+      "filterGroup": "tech",
+      "tagline": "Wi-Fi camera mounting, smart door locks & mobile app pairing",
+      "startingPrice": 799,
+      "priceUnit": "setup",
+      "rating": 4.9,
+      "reviewsCount": 615,
+      "eta": "Same Day",
+      "popular": false,
+      "badges": [
+        "Security Certified",
+        "App Setup"
+      ],
+      "description": "Precision installation and mobile cloud configuration for home CCTV cameras, video doorbells, and biometric locks."
+    },
+    {
+      "id": "appliance-repair",
+      "title": "Appliance Repair",
+      "icon": "🔌",
+      "image": "/images/services/appliance-repair.jpg",
+      "categoryLabel": "Home Repair",
+      "filterGroup": "repairs",
+      "tagline": "Refrigerator, washing machine, microwave & geyser repair",
+      "startingPrice": 349,
+      "priceUnit": "appliance",
+      "rating": 4.8,
+      "reviewsCount": 1540,
+      "eta": "40 mins",
+      "popular": false,
+      "badges": [
+        "90-Day Warranty",
+        "Genuine Spares"
+      ],
+      "description": "Trained technicians for refrigerator cooling issues, washing machine drum/motor fixes, microwave, and geyser servicing."
+    }
+  ],
+  "cities": [
+    {
+      "id": "mum",
+      "name": "Mumbai",
+      "area": "Bandra / Andheri"
+    },
+    {
+      "id": "del",
+      "name": "Delhi NCR",
+      "area": "Connaught Place / Gurgaon"
+    },
+    {
+      "id": "blr",
+      "name": "Bengaluru",
+      "area": "Koramangala / Indiranagar"
+    },
+    {
+      "id": "pun",
+      "name": "Pune",
+      "area": "Kothrud / Viman Nagar"
+    },
+    {
+      "id": "hyd",
+      "name": "Hyderabad",
+      "area": "Hitec City / Jubilee Hills"
+    }
+  ],
+  "categoryFilters": [
+    {
+      "id": "all",
+      "label": "All Services (25)"
+    },
+    {
+      "id": "repairs",
+      "label": "Home Repair & Maintenance"
+    },
+    {
+      "id": "cleaning",
+      "label": "Cleaning & Housekeeping"
+    },
+    {
+      "id": "food",
+      "label": "Cooking & Food"
+    },
+    {
+      "id": "tech",
+      "label": "Tech & Gadgets"
+    },
+    {
+      "id": "personal",
+      "label": "Personal & Care"
+    },
+    {
+      "id": "transport",
+      "label": "Transport & Logistics"
+    }
+  ],
+  "plans": [
+    {
+      "id": "basic",
+      "name": "LocalServ Standard",
+      "monthly": 0,
+      "yearly": 0,
+      "description": "Essential access to 24+ verified home and personal service professionals.",
+      "features": [
+        "Access to all 24+ service categories",
+        "Standard booking & verified dispatch",
+        "Transparent upfront fixed pricing",
+        "Standard customer support"
+      ]
+    },
+    {
+      "id": "plus",
+      "name": "LocalServ Premium Pass",
+      "monthly": 299,
+      "yearly": 2499,
+      "popular": true,
+      "description": "Maximum savings, zero inspection fees, and priority pro allocation for families.",
+      "features": [
+        "15% flat discount on all 24 categories",
+        "Priority express dispatch (under 25 mins)",
+        "Zero inspection & visit charges",
+        "₹25,000 complimentary damage cover",
+        "24/7 VIP priority support hotline",
+        "Free unlimited booking rescheduling"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "LocalServ Enterprise / Villa",
+      "monthly": 799,
+      "yearly": 7999,
+      "description": "For large residences, offices, villas, and commercial property maintenance.",
+      "features": [
+        "Dedicated relationship manager",
+        "Monthly routine electrical & plumbing audit",
+        "2 free deep cleaning sessions per year",
+        "20% discount on all on-demand repairs",
+        "Itemized business GST invoices",
+        "₹50,000 extended damage insurance"
+      ]
+    }
+  ],
+  "combos": [
+    {
+      "id": "combo-1",
+      "serviceId": "house-cleaning",
+      "icon": "🏡",
+      "title": "Home Care Elite Combo",
+      "desc": "Deep House Cleaning + AC Servicing + Plumbing Inspection",
+      "originalPrice": 1697,
+      "bundlePrice": 1299,
+      "save": "Save 25%"
+    },
+    {
+      "id": "combo-2",
+      "serviceId": "movers-packers",
+      "icon": "🚚",
+      "title": "New Home Shifting Setup",
+      "desc": "Movers & Packers + Electrician Fitting + Wall Touchup Painter",
+      "originalPrice": 3597,
+      "bundlePrice": 2799,
+      "save": "Save 22%"
+    },
+    {
+      "id": "combo-3",
+      "serviceId": "computer-repair",
+      "icon": "💻",
+      "title": "Smart Gadget & IT Care",
+      "desc": "Laptop Servicing + Mobile Screen Diagnostic + Wi-Fi Tuning",
+      "originalPrice": 1197,
+      "bundlePrice": 899,
+      "save": "Save 25%"
+    },
+    {
+      "id": "combo-4",
+      "serviceId": "home-chef",
+      "icon": "👨‍🍳",
+      "title": "Family Wellness & Chef",
+      "desc": "Home Chef Weekly Plan + Deep Kitchen Sanitization",
+      "originalPrice": 1498,
+      "bundlePrice": 1150,
+      "save": "Save 23%"
+    }
+  ],
+  "bookings": [
+    {
+      "city": "Delhi NCR",
+      "providerId": "p-vikram",
+      "providerName": "Vikram Singh",
+      "otp": "4829",
+      "basePrice": 249,
+      "safetyFee": 29,
+      "id": "BK-1001",
+      "createdAt": 1761000000001,
+      "userId": "u-kartik",
+      "customerName": "Kartik Mahajan",
+      "serviceId": "electrician",
+      "serviceTitle": "Electrician",
+      "icon": "⚡",
+      "date": "2026-11-02",
+      "timeSlot": "10:00 AM - 12:00 PM",
+      "address": "Sector 56, Gurgaon, Haryana",
+      "notes": "Switchboard sparking and fan regulator check.",
+      "status": "Completed",
+      "totalAmount": 278
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": null,
+      "providerName": "Anita Patil",
+      "otp": "1942",
+      "basePrice": 599,
+      "safetyFee": 29,
+      "id": "BK-1002",
+      "createdAt": 1760900000002,
+      "userId": "u-kartik",
+      "customerName": "Kartik Mahajan",
+      "serviceId": "house-cleaning",
+      "serviceTitle": "House Cleaning",
+      "icon": "🧹",
+      "date": "2026-10-18",
+      "timeSlot": "02:00 PM - 04:00 PM",
+      "address": "Sector 56, Gurgaon, Haryana",
+      "notes": "Full apartment deep cleaning.",
+      "status": "Completed",
+      "totalAmount": 628
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": "p-vikram",
+      "providerName": "Vikram Singh",
+      "otp": "",
+      "basePrice": 249,
+      "safetyFee": 29,
+      "id": "BK-1003",
+      "createdAt": 1760800000003,
+      "userId": "seed-1",
+      "customerName": "Aditya V.",
+      "serviceId": "electrician",
+      "serviceTitle": "Electrician",
+      "icon": "⚡",
+      "date": "2026-10-30",
+      "timeSlot": "12:00 PM - 02:00 PM",
+      "address": "Sector 45, Gurgaon",
+      "notes": "MCB keeps tripping, needs short circuit inspection.",
+      "status": "Completed",
+      "totalAmount": 278
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": "p-vikram",
+      "providerName": "Vikram Singh",
+      "otp": "",
+      "basePrice": 249,
+      "safetyFee": 29,
+      "id": "BK-1004",
+      "createdAt": 1760700000004,
+      "userId": "seed-2",
+      "customerName": "Priya M.",
+      "serviceId": "electrician",
+      "serviceTitle": "Electrician",
+      "icon": "⚡",
+      "date": "2026-10-31",
+      "timeSlot": "04:00 PM - 06:00 PM",
+      "address": "Sector 56, Gurgaon",
+      "notes": "Ceiling fan installation in bedroom.",
+      "status": "Confirmed",
+      "totalAmount": 278
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": null,
+      "providerName": "",
+      "otp": "",
+      "basePrice": 249,
+      "safetyFee": 29,
+      "id": "BK-1005",
+      "createdAt": 1760600000005,
+      "userId": "seed-3",
+      "customerName": "Rahul K.",
+      "serviceId": "electrician",
+      "serviceTitle": "Electrician",
+      "icon": "⚡",
+      "date": "2026-11-01",
+      "timeSlot": "08:00 AM - 10:00 AM",
+      "address": "DLF Phase 2, Gurgaon",
+      "notes": "Inverter battery checkup.",
+      "status": "Pending",
+      "totalAmount": 278
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": null,
+      "providerName": "",
+      "otp": "",
+      "basePrice": 299,
+      "safetyFee": 29,
+      "id": "BK-1006",
+      "createdAt": 1760500000006,
+      "userId": "seed-4",
+      "customerName": "Sneha R.",
+      "serviceId": "plumber",
+      "serviceTitle": "Plumber",
+      "icon": "🚰",
+      "date": "2026-10-29",
+      "timeSlot": "10:00 AM - 12:00 PM",
+      "address": "Sector 48, Gurgaon",
+      "notes": "Kitchen tap leakage.",
+      "status": "Pending",
+      "totalAmount": 328
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": null,
+      "providerName": "",
+      "otp": "",
+      "basePrice": 299,
+      "safetyFee": 29,
+      "id": "BK-1007",
+      "createdAt": 1760400000007,
+      "userId": "seed-5",
+      "customerName": "Neha S.",
+      "serviceId": "mobile-repair",
+      "serviceTitle": "Mobile Repair",
+      "icon": "📱",
+      "date": "2026-10-29",
+      "timeSlot": "06:00 PM - 08:00 PM",
+      "address": "Sector 14, Gurgaon",
+      "notes": "Screen replacement.",
+      "status": "Pending",
+      "totalAmount": 328
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": null,
+      "providerName": "",
+      "otp": "",
+      "basePrice": 599,
+      "safetyFee": 29,
+      "id": "BK-1008",
+      "createdAt": 1760300000008,
+      "userId": "seed-6",
+      "customerName": "Amit K.",
+      "serviceId": "house-cleaning",
+      "serviceTitle": "House Cleaning",
+      "icon": "🧹",
+      "date": "2026-11-03",
+      "timeSlot": "02:00 PM - 04:00 PM",
+      "address": "Sector 21, Gurgaon",
+      "notes": "2 BHK deep cleaning.",
+      "status": "Pending",
+      "totalAmount": 628
+    },
+    {
+      "city": "Delhi NCR",
+      "providerId": null,
+      "providerName": "Suresh Yadav",
+      "otp": "7310",
+      "basePrice": 399,
+      "safetyFee": 29,
+      "id": "BK-1009",
+      "createdAt": 1760200000009,
+      "userId": "u-kartik",
+      "customerName": "Kartik Mahajan",
+      "serviceId": "ac-repair",
+      "serviceTitle": "AC Repair",
+      "icon": "🔧",
+      "date": "2026-10-12",
+      "timeSlot": "12:00 PM - 02:00 PM",
+      "address": "Sector 56, Gurgaon, Haryana",
+      "notes": "Split AC jet servicing before summer.",
+      "status": "Completed",
+      "totalAmount": 428
+    },
+    {
+      "city": "Mumbai",
+      "providerId": null,
+      "providerName": "",
+      "otp": "",
+      "basePrice": 699,
+      "safetyFee": 29,
+      "id": "BK-1010",
+      "createdAt": 1760100000010,
+      "userId": "u-priya",
+      "customerName": "Priya Sharma",
+      "serviceId": "pest-control",
+      "serviceTitle": "Pest Control",
+      "icon": "🪲",
+      "date": "2026-11-06",
+      "timeSlot": "10:00 AM - 12:00 PM",
+      "address": "Bandra West, Mumbai, Maharashtra",
+      "notes": "Odorless kitchen gel treatment.",
+      "status": "Pending",
+      "totalAmount": 728
+    },
+    {
+      "id": "BK-252577",
+      "createdAt": 1797540252577,
+      "userId": "u-kartik",
+      "customerName": "Kartik Mahajan",
+      "serviceId": "house-cleaning",
+      "serviceTitle": "House Cleaning",
+      "icon": "🧹",
+      "date": "2026-12-29",
+      "timeSlot": "12:00 PM - 02:00 PM",
+      "city": "Mumbai",
+      "address": "Sector 56, Gurgaon, Haryana",
+      "notes": "",
+      "status": "Pending",
+      "providerId": null,
+      "providerName": "",
+      "otp": "5262",
+      "basePrice": 599,
+      "safetyFee": 29,
+      "totalAmount": 628
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r1",
+      "userId": "seed",
+      "name": "Kavita Ramanathan",
+      "role": "Homeowner, Bandra",
+      "serviceId": "house-cleaning",
+      "rating": 5,
+      "date": "2026-10-24",
+      "comment": "Booked deep cleaning before Diwali. The professionals were on time, polite and thorough. The upfront billing made it completely stress-free."
+    },
+    {
+      "id": "r2",
+      "userId": "seed",
+      "name": "Vikram Mehta",
+      "role": "Tech Lead, Koramangala",
+      "serviceId": "computer-repair",
+      "rating": 5,
+      "date": "2026-10-19",
+      "comment": "My laptop screen broke during a release sprint. The technician arrived within 40 minutes and replaced the display at my doorstep with genuine parts."
+    },
+    {
+      "id": "r3",
+      "userId": "seed",
+      "name": "Sunita & Arvind Roy",
+      "role": "Resident, Gurgaon",
+      "serviceId": "movers-packers",
+      "rating": 4,
+      "date": "2026-10-05",
+      "comment": "Moving homes is usually a nightmare, but the packing team handled our glassware with extreme care. One box arrived a little late, otherwise perfect."
+    },
+    {
+      "id": "r4",
+      "userId": "seed",
+      "name": "Rohan Gupta",
+      "role": "Student, Pune",
+      "serviceId": "tutor",
+      "rating": 5,
+      "date": "2026-09-28",
+      "comment": "My maths tutor explained concepts so clearly that my grades improved within a month. The free demo class helped me decide."
+    },
+    {
+      "id": "r5",
+      "userId": "seed",
+      "name": "Meera Nair",
+      "role": "Homemaker, Hyderabad",
+      "serviceId": "ac-repair",
+      "rating": 4,
+      "date": "2026-09-21",
+      "comment": "AC servicing was done properly and the technician explained the gas level clearly. Pricing matched the quote exactly."
+    },
+    {
+      "id": "r6",
+      "userId": "seed",
+      "name": "Imran Shaikh",
+      "role": "Shop Owner, Mumbai",
+      "serviceId": "electrician",
+      "rating": 5,
+      "date": "2026-09-12",
+      "comment": "Needed urgent rewiring for my shop. The electrician arrived in 30 minutes, finished neatly and cleaned up after the work."
+    },
+    {
+      "id": "r7",
+      "userId": "seed",
+      "name": "Pooja Deshmukh",
+      "role": "Working Professional, Pune",
+      "serviceId": "home-chef",
+      "rating": 5,
+      "date": "2026-08-30",
+      "comment": "The home chef planned a weekly menu around our diet needs. Fresh, tasty food and a very hygienic kitchen routine."
+    },
+    {
+      "id": "r8",
+      "userId": "seed",
+      "name": "Arjun Kapoor",
+      "role": "Resident, Delhi",
+      "serviceId": "plumber",
+      "rating": 3,
+      "date": "2026-08-14",
+      "comment": "Leak was fixed but the plumber arrived 20 minutes late. Work quality was good and support handled my complaint quickly."
+    },
+    {
+      "id": "r9",
+      "userId": "seed",
+      "name": "Ananya Verma",
+      "role": "Resident, Bengaluru",
+      "serviceId": "pest-control",
+      "rating": 5,
+      "date": "2026-10-15",
+      "comment": "Completely odorless gel treatment! We did not even have to empty our kitchen cabinets and zero pests since."
+    },
+    {
+      "id": "r10",
+      "userId": "seed",
+      "name": "Siddharth Joshi",
+      "role": "Car Owner, Pune",
+      "serviceId": "car-wash",
+      "rating": 5,
+      "date": "2026-10-09",
+      "comment": "Convenient doorstep foam wash right in my apartment basement. Interiors look brand new."
+    }
+  ]
+}

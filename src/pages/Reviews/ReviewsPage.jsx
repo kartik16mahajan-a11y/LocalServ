@@ -5,17 +5,16 @@ import { SelectField, TextareaField } from '../../components/FormFields';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { SERVICES_DATA } from '../../data/servicesData';
 import { formatDate, todayISO } from '../../utils/format';
 import './ReviewsPage.css';
 
-const serviceOptions = SERVICES_DATA.map((s) => ({ value: s.id, label: s.title }));
-const getServiceTitle = (id) => SERVICES_DATA.find((s) => s.id === id)?.title || 'Service';
-
 function ReviewsPage() {
   const { currentUser, openAuth } = useAuth();
-  const { reviews, addReview, updateBooking } = useData();
+  const { services, reviews, addReview, updateBooking } = useData();
   const { showToast } = useToast();
+
+  const serviceOptions = useMemo(() => services.map((s) => ({ value: s.id, label: s.title })), [services]);
+  const getServiceTitle = (id) => services.find((s) => s.id === id)?.title || 'Service';
 
   // "Write Review" on the Bookings page sends the service id here
   const location = useLocation();
@@ -29,6 +28,7 @@ function ReviewsPage() {
   // ----- review form -----
   const [form, setForm] = useState({ serviceId: fromBooking?.serviceId || '', rating: 0, comment: '' });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -45,28 +45,33 @@ function ReviewsPage() {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = validate();
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    addReview({
-      id: `r-${Date.now()}`,
-      userId: currentUser.id,
-      name: currentUser.name,
-      role: currentUser.address ? `Customer, ${currentUser.address.split(',')[0]}` : 'LocalServ customer',
-      serviceId: form.serviceId,
-      rating: form.rating,
-      date: todayISO(),
-      comment: form.comment.trim(),
-    });
+    setSubmitting(true);
+    try {
+      await addReview({
+        id: `r-${Date.now()}`,
+        userId: currentUser.id,
+        name: currentUser.name,
+        role: currentUser.address ? `Customer, ${currentUser.address.split(',')[0]}` : 'LocalServ customer',
+        serviceId: form.serviceId,
+        rating: form.rating,
+        date: todayISO(),
+        comment: form.comment.trim(),
+      });
 
-    // If the user came from a booking, mark that booking as reviewed
-    if (fromBooking?.bookingId) updateBooking(fromBooking.bookingId, { reviewed: true });
+      // If the user came from a booking, mark that booking as reviewed
+      if (fromBooking?.bookingId) await updateBooking(fromBooking.bookingId, { reviewed: true });
 
-    setForm({ serviceId: '', rating: 0, comment: '' });
-    showToast('Thank you! Your review has been published.');
+      setForm({ serviceId: '', rating: 0, comment: '' });
+      showToast('Thank you! Your review has been published.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // ----- filtered + sorted list -----
@@ -186,7 +191,9 @@ function ReviewsPage() {
                   error={errors.comment} placeholder="Tell others about your experience..." />
                 <div className="char-count">{form.comment.length}/400</div>
 
-                <button type="submit" className="btn btn-primary w-full">Submit Review</button>
+                <button type="submit" className="btn btn-primary w-full" disabled={submitting}>
+                  {submitting ? 'Submitting...' : 'Submit Review'}
+                </button>
               </form>
             ) : (
               <div className="review-locked">

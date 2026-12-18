@@ -13,6 +13,8 @@ import { store } from './store/store';
 
 // Context providers wrap the whole app so every page can use them.
 // Order matters: DataProvider uses Auth + Toast, AuthProvider is inside Toast.
+// The Redux Provider (Services-page filters only) needs nothing from the
+// others, so it sits outside them.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>

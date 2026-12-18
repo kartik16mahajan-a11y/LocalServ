@@ -343,16 +343,3 @@
   .user-badge-pill { padding: 0.25rem; }
   .mobile-nav-drawer { padding: 1.25rem 1rem 1.75rem; }
 }
-
-.mobile-toggle-btn .bar.open:nth-child(1) {
-  transform: translateY(8.25px) rotate(45deg);
-}
-
-.mobile-toggle-btn .bar.open:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.mobile-toggle-btn .bar.open:nth-child(3) {
-  transform: translateY(-8.25px) rotate(-45deg);
-}

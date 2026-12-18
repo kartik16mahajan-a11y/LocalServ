@@ -5,7 +5,7 @@ import { InputField, SelectField } from '../../components/FormFields';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { SERVICES_DATA, TIME_SLOTS } from '../../data/servicesData';
+import { TIME_SLOTS } from '../../data/servicesData';
 import { formatDate, formatPrice, todayISO } from '../../utils/format';
 import './BookingsPage.css';
 
@@ -28,7 +28,7 @@ const TRACK_INDEX = { Pending: 0, Confirmed: 1, Completed: 2 };
 
 function BookingsPage() {
   const { currentUser } = useAuth();
-  const { bookings, updateBooking, startBooking } = useData();
+  const { services, bookings, updateBooking, startBooking } = useData();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -75,7 +75,7 @@ function BookingsPage() {
   };
 
   const handleBookAgain = (booking) => {
-    const service = SERVICES_DATA.find((s) => s.id === booking.serviceId);
+    const service = services.find((s) => s.id === booking.serviceId);
     if (service) startBooking(service);
   };
 

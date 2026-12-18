@@ -1,16 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { InputField, TextareaField } from '../../components/FormFields';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { SERVICES_DATA } from '../../data/servicesData';
-import { formatPrice, getInitials } from '../../utils/format';
+import { formatDate, formatPrice, getInitials } from '../../utils/format';
 import { isPhone } from '../../utils/validators';
-import StatCard from './components/StatCard';
-import JobCard from './components/JobCard';
-import EmptyState from './components/EmptyState';
-import PincodeLookup from './PincodeLookup';
 import '../../shared/styles/Dashboard.css';
 
 const TABS = [
@@ -23,7 +18,7 @@ const TABS = [
 // complete jobs, and an editable service profile.
 export default function ProviderDashboard() {
   const { currentUser, updateUser, logout } = useAuth();
-  const { bookings, reviews, updateBooking } = useData();
+  const { services, bookings, reviews, updateBooking } = useData();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -32,36 +27,23 @@ export default function ProviderDashboard() {
   const [form, setForm] = useState({});
   const [errors, setErrors] = useState({});
   const [skillInput, setSkillInput] = useState('');
-  const skillInputRef = useRef(null);
 
-  const service = SERVICES_DATA.find((s) => s.id === currentUser.serviceId);
+  const service = services.find((s) => s.id === currentUser.serviceId);
   const skills = currentUser.skills || [];
 
   // ----- data for this provider (calculated from the shared bookings list) -----
   // New requests: pending bookings for my trade that I have not declined
-  const { requests, activeJobs, completedJobs, earnings } = useMemo(() => {
-    const providerRequests = bookings.filter(
-      (b) => b.status === 'Pending' && b.serviceId === currentUser.serviceId && !b.declinedBy?.includes(currentUser.id)
-    );
-    const providerActiveJobs = bookings.filter((b) => b.providerId === currentUser.id && b.status === 'Confirmed');
-    const providerCompletedJobs = bookings.filter((b) => b.providerId === currentUser.id && b.status === 'Completed');
-    return {
-      requests: providerRequests,
-      activeJobs: providerActiveJobs,
-      completedJobs: providerCompletedJobs,
-      earnings: providerCompletedJobs.reduce((sum, b) => sum + b.totalAmount, 0),
-    };
-  }, [bookings, currentUser.id, currentUser.serviceId]);
+  const requests = bookings.filter(
+    (b) => b.status === 'Pending' && b.serviceId === currentUser.serviceId && !b.declinedBy?.includes(currentUser.id)
+  );
+  const activeJobs = bookings.filter((b) => b.providerId === currentUser.id && b.status === 'Confirmed');
+  const completedJobs = bookings.filter((b) => b.providerId === currentUser.id && b.status === 'Completed');
+  const earnings = completedJobs.reduce((sum, b) => sum + b.totalAmount, 0);
 
-  const { myReviews, rating } = useMemo(() => {
-    const providerReviews = reviews.filter((r) => r.serviceId === currentUser.serviceId);
-    return {
-      myReviews: providerReviews,
-      rating: providerReviews.length
-        ? (providerReviews.reduce((sum, r) => sum + r.rating, 0) / providerReviews.length).toFixed(1)
-        : '—',
-    };
-  }, [reviews, currentUser.serviceId]);
+  const myReviews = reviews.filter((r) => r.serviceId === currentUser.serviceId);
+  const rating = myReviews.length
+    ? (myReviews.reduce((sum, r) => sum + r.rating, 0) / myReviews.length).toFixed(1)
+    : '—';
 
   // ----- actions -----
   const acceptRequest = (booking) => {
@@ -142,25 +124,42 @@ export default function ProviderDashboard() {
     }
     updateUser({ skills: [...skills, skill] });
     setSkillInput('');
-    skillInputRef.current?.focus();
   };
 
   const removeSkill = (skill) => updateUser({ skills: skills.filter((s) => s !== skill) });
 
   // ----- small reusable pieces -----
+  const jobMeta = (b) => (
+    <div className="job-card-meta">
+      <span>📍 {b.address}</span>
+      <span>📅 {formatDate(b.date)}</span>
+      <span>🕐 {b.timeSlot}</span>
+      <span>👤 {b.customerName}</span>
+    </div>
+  );
+
   const requestList = (
     <div className="job-cards-list">
       {requests.length === 0 ? (
-        <EmptyState icon="📭" title="No new requests" text={`New bookings for ${service?.title} will appear here.`} />
+        <div className="empty-state">
+          <div className="empty-state-icon">📭</div>
+          <div className="empty-state-title">No new requests</div>
+          <div className="empty-state-text">New bookings for {service?.title} will appear here.</div>
+        </div>
       ) : (
-        requests.map((booking) => (
-          <JobCard key={booking.id} booking={booking}>
-            {booking.notes && <p className="job-note">“{booking.notes}”</p>}
-            <div className="job-card-actions">
-              <button type="button" className="accept-btn" disabled={!currentUser.available} onClick={() => acceptRequest(booking)}>✅ Accept</button>
-              <button type="button" className="decline-btn" onClick={() => declineRequest(booking)}>Decline</button>
+        requests.map((b) => (
+          <div className="job-card" key={b.id}>
+            <div className="job-card-header">
+              <div className="job-card-title">{b.icon} {b.serviceTitle} <small>#{b.id}</small></div>
+              <div className="job-card-budget">{formatPrice(b.totalAmount)}</div>
             </div>
-          </JobCard>
+            {jobMeta(b)}
+            {b.notes && <p className="job-note">“{b.notes}”</p>}
+            <div className="job-card-actions">
+              <button type="button" className="accept-btn" disabled={!currentUser.available} onClick={() => acceptRequest(b)}>✅ Accept</button>
+              <button type="button" className="decline-btn" onClick={() => declineRequest(b)}>Decline</button>
+            </div>
+          </div>
         ))
       )}
     </div>
@@ -169,19 +168,29 @@ export default function ProviderDashboard() {
   const jobsList = (
     <div className="job-cards-list">
       {activeJobs.length === 0 ? (
-        <EmptyState icon="🛠️" title="No active jobs" text="Accept a request to start a job." />
+        <div className="empty-state">
+          <div className="empty-state-icon">🛠️</div>
+          <div className="empty-state-title">No active jobs</div>
+          <div className="empty-state-text">Accept a request to start a job.</div>
+        </div>
       ) : (
-        activeJobs.map((booking) => (
-          <JobCard key={booking.id} booking={booking}>
-            <p className="job-note">Customer OTP to start the job: <strong>{booking.otp}</strong></p>
-            <div className="job-card-actions">
-              <button type="button" className="accept-btn" onClick={() => completeJob(booking)}>Mark as Completed</button>
+        activeJobs.map((b) => (
+          <div className="job-card" key={b.id}>
+            <div className="job-card-header">
+              <div className="job-card-title">{b.icon} {b.serviceTitle} <small>#{b.id}</small></div>
+              <div className="job-card-budget">{formatPrice(b.totalAmount)}</div>
             </div>
-          </JobCard>
+            {jobMeta(b)}
+            <p className="job-note">Customer OTP to start the job: <strong>{b.otp}</strong></p>
+            <div className="job-card-actions">
+              <button type="button" className="accept-btn" onClick={() => completeJob(b)}>Mark as Completed</button>
+            </div>
+          </div>
         ))
       )}
     </div>
   );
+
   return (
     <div className="dashboard-page fade-in">
       <div className="container">
@@ -191,13 +200,11 @@ export default function ProviderDashboard() {
           <p>{service ? `${service.icon} ${service.title}` : 'Service provider'} · manage requests, jobs and your profile.</p>
         </div>
 
-        <div className="dashboard-tabs" role="tablist" aria-label="Dashboard sections">
+        <div className="dashboard-tabs">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
               className={`dashboard-tab ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => setActiveTab(tab.id)}
             >
@@ -232,7 +239,7 @@ export default function ProviderDashboard() {
                 {currentUser.available ? "You're available for jobs today" : "You're offline - new requests can't be accepted"}
               </div>
               <label className="toggle-switch">
-                <input type="checkbox" aria-label="Available for jobs" checked={!!currentUser.available} onChange={toggleAvailability} />
+                <input type="checkbox" checked={!!currentUser.available} onChange={toggleAvailability} />
                 <span className="toggle-slider"></span>
               </label>
             </div>
@@ -240,10 +247,10 @@ export default function ProviderDashboard() {
             {activeTab === 'dashboard' && (
               <>
                 <div className="stats-grid">
-                  <StatCard icon="📋" value={requests.length} label="New Requests" />
-                  <StatCard icon="🔧" value={activeJobs.length} label="Active Jobs" />
-                  <StatCard icon="✅" value={completedJobs.length} label="Completed" />
-                  <StatCard icon="💰" value={formatPrice(earnings)} label="Earnings" />
+                  <div className="stat-card"><span className="stat-card-icon">📋</span><span className="stat-card-value">{requests.length}</span><span className="stat-card-label">New Requests</span></div>
+                  <div className="stat-card"><span className="stat-card-icon">🔧</span><span className="stat-card-value">{activeJobs.length}</span><span className="stat-card-label">Active Jobs</span></div>
+                  <div className="stat-card"><span className="stat-card-icon">✅</span><span className="stat-card-value">{completedJobs.length}</span><span className="stat-card-label">Completed</span></div>
+                  <div className="stat-card"><span className="stat-card-icon">💰</span><span className="stat-card-value">{formatPrice(earnings)}</span><span className="stat-card-label">Earnings</span></div>
                 </div>
 
                 <div className="profile-card">
@@ -261,7 +268,6 @@ export default function ProviderDashboard() {
                         <InputField label="Starting Rate (₹)" name="rate" type="number" min="1" value={form.rate} onChange={handleChange} error={errors.rate} />
                       </div>
                       <InputField label="Service Area" name="area" value={form.area} onChange={handleChange} error={errors.area} placeholder="e.g. Sector 56, Gurgaon" />
-                      <PincodeLookup onPick={(area) => { setForm((previous) => ({ ...previous, area })); setErrors((previous) => ({ ...previous, area: '' })); }} />
                       <TextareaField label="About You" name="bio" value={form.bio} onChange={handleChange} error={errors.bio} placeholder="Describe your experience and work" />
                       <div className="modal-actions">
                         <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)}>Cancel</button>
@@ -300,10 +306,8 @@ export default function ProviderDashboard() {
                     </div>
                     <div className="skill-add-row">
                       <input
-                        ref={skillInputRef}
                         className="skill-add-input"
                         placeholder="Add a skill, e.g. Wiring"
-                        aria-label="New skill"
                         value={skillInput}
                         onChange={(e) => setSkillInput(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } }}
@@ -332,9 +336,17 @@ export default function ProviderDashboard() {
                   <div className="profile-card-title">Completed Jobs ({completedJobs.length})</div>
                   <div className="job-cards-list">
                     {completedJobs.length === 0 ? (
-                      <EmptyState text="Completed jobs will be listed here." />
+                      <div className="empty-state"><div className="empty-state-text">Completed jobs will be listed here.</div></div>
                     ) : (
-                      completedJobs.map((booking) => <JobCard key={booking.id} booking={booking} />)
+                      completedJobs.map((b) => (
+                        <div className="job-card" key={b.id}>
+                          <div className="job-card-header">
+                            <div className="job-card-title">{b.icon} {b.serviceTitle} <small>#{b.id}</small></div>
+                            <div className="job-card-budget">{formatPrice(b.totalAmount)}</div>
+                          </div>
+                          {jobMeta(b)}
+                        </div>
+                      ))
                     )}
                   </div>
                 </div>

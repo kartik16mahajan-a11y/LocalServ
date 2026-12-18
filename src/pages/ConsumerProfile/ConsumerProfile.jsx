@@ -4,15 +4,14 @@ import { InputField, TextareaField } from '../../components/FormFields';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
-import { SERVICES_DATA, PLANS } from '../../data/servicesData';
 import { formatDate, formatPrice, getInitials } from '../../utils/format';
 import { isPhone } from '../../utils/validators';
 import '../../shared/styles/Dashboard.css';
 
 // User dashboard: account details (editable), plan, saved services, recent bookings.
 export default function ConsumerProfile() {
-  const { currentUser, updateUser, logout } = useAuth();
-  const { bookings, reviews, startBooking } = useData();
+  const { currentUser, favouriteIds, toggleFavourite, updateUser, logout } = useAuth();
+  const { services, plans, bookings, reviews, startBooking } = useData();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -22,8 +21,8 @@ export default function ConsumerProfile() {
 
   const myBookings = bookings.filter((b) => b.userId === currentUser.id).sort((a, b) => b.createdAt - a.createdAt);
   const myReviewCount = reviews.filter((r) => r.userId === currentUser.id).length;
-  const savedServices = SERVICES_DATA.filter((s) => currentUser.favourites?.includes(s.id));
-  const plan = PLANS.find((p) => p.id === currentUser.plan) || PLANS[0];
+  const savedServices = services.filter((s) => favouriteIds.includes(s.id));
+  const plan = plans.find((p) => p.id === currentUser.plan) || plans[0];
 
   const startEdit = () => {
     setForm({ name: currentUser.name, phone: currentUser.phone, address: currentUser.address || '' });
@@ -48,6 +47,11 @@ export default function ConsumerProfile() {
     updateUser({ name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim() });
     setEditing(false);
     showToast('Profile updated successfully.');
+  };
+
+  const handleRemoveSaved = (service) => {
+    toggleFavourite(service.id);
+    showToast('Removed from saved services.', 'info');
   };
 
   const handleLogout = () => {
@@ -132,9 +136,19 @@ export default function ConsumerProfile() {
                 <div className="cards-row">
                   {savedServices.map((service) => (
                     <div className="favourite-card" key={service.id}>
+                      <button
+                        type="button"
+                        className="fav-remove-btn"
+                        onClick={() => handleRemoveSaved(service)}
+                        aria-label={`Remove saved service: ${service.title}`}
+                      >
+                        ♥
+                      </button>
                       <div className="fav-avatar">{service.icon}</div>
                       <div className="fav-name">{service.title}</div>
                       <div className="fav-trade">From {formatPrice(service.startingPrice)} / {service.priceUnit}</div>
+                      <div className="fav-rating">{service.rating}/5 · {service.eta}</div>
+                      <div className="fav-desc">{service.description}</div>
                       <button type="button" className="fav-book-btn" onClick={() => startBooking(service)}>Book Now</button>
                     </div>
                   ))}

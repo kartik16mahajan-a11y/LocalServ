@@ -1135,22 +1135,3 @@
   .hero-search-card { border-radius: var(--radius-lg); }
   .hero-cta-links { flex-direction: column; gap: 0.5rem; }
 }
-
-.hero-suggestion-item:hover,
-.hero-suggestion-item.is-highlighted {
-  background: #f1f5f9;
-}
-
-.popular-tag-icon {
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.testimonials-empty {
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  background: #ffffff;
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-lg);
-  color: var(--text-muted);
-}
